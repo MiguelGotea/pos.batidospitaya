@@ -33,6 +33,14 @@ function renderPOSHeader($titulo = '') {
         $tcHeader = null;
     }
 
+    // Fecha del día en formato POS (ej. 29-Ago-26)
+    $mesesPos = [1 => 'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    $fechaBaseHeader = function_exists('posFechaHoy') ? posFechaHoy() : date('Y-m-d');
+    $tsHeader = strtotime($fechaBaseHeader);
+    $fechaHeader = $tsHeader
+        ? (date('d', $tsHeader) . '-' . ($mesesPos[(int)date('n', $tsHeader)] ?? date('M', $tsHeader)) . '-' . date('y', $tsHeader))
+        : $fechaBaseHeader;
+
     $fotoUrl = '';
     if ($usuario && !empty($usuario['foto_perfil'])) {
         // Las fotos están en el dominio del ERP.
@@ -79,6 +87,8 @@ function renderPOSHeader($titulo = '') {
             display: flex;
             align-items: center;
             justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
         }
 
         .pos-tc-badge {
@@ -176,12 +186,14 @@ function renderPOSHeader($titulo = '') {
 
         <div class="pos-header-center">
             <span class="pos-tc-badge" title="Tipo de cambio del día">
-                <i class="fas fa-exchange-alt"></i>
                 <?php if ($tcHeader !== null): ?>
-                    TC del día: <strong>C$ <?= number_format($tcHeader, 2) ?> / USD</strong>
+                    Tipo de Cambio: <strong>C$ <?= number_format($tcHeader, 2) ?></strong>
                 <?php else: ?>
-                    TC del día: <strong>Sin registrar</strong>
+                    Tipo de Cambio: <strong>Sin registrar</strong>
                 <?php endif; ?>
+            </span>
+            <span class="pos-tc-badge" title="Fecha del día">
+                Fecha: <strong><?= htmlspecialchars($fechaHeader) ?></strong>
             </span>
         </div>
         

@@ -133,6 +133,65 @@ $(function () {
     recalcular();
 
     /* ------------------------------------------------------------------
+       IMPRIMIR CONTEO (manual o post-guardado)
+    ------------------------------------------------------------------ */
+    function obtenerDetallesActuales() {
+        const detalles = [];
+        $('.qty-input').each(function () {
+            const qty = parseInt($(this).val()) || 0;
+            detalles.push({
+                moneda: $(this).data('moneda'),
+                denominacion: parseFloat($(this).data('denom')),
+                cantidad: qty,
+                total: parseFloat(($(this).data('denom') * qty).toFixed(2))
+            });
+        });
+        return detalles;
+    }
+
+    function construirDatosTicket(cajaInicialId) {
+        return {
+            caja_inicial_id: cajaInicialId || null,
+            fecha: $('#inputFecha').val(),
+            sucursal: window.SUCURSAL_NOMBRE || '',
+            cajero: window.CAJERO_NOMBRE || '',
+            tipo_cambio_usado: TC,
+            total_cordobas: parseFloat($('#hidTotalNIO').val()) || 0,
+            total_dolares: parseFloat($('#hidTotalUSD').val()) || 0,
+            total_dolares_en_cordobas: parseFloat($('#hidTotalUSDenNIO').val()) || 0,
+            total_efectivo_global: parseFloat($('#hidTotalGlobal').val()) || 0,
+            detalles: obtenerDetallesActuales(),
+            generado_en: new Date()
+        };
+    }
+
+    function imprimirTicketCajaInicial(datosTicket) {
+        if (typeof window.renderizarTicketCajaInicial !== 'function') {
+            Swal.fire('Aviso', 'Módulo de impresión no disponible.', 'info');
+            return;
+        }
+        const html = window.renderizarTicketCajaInicial(datosTicket);
+        if (typeof _imprimirHtml === 'function') {
+            _imprimirHtml(html, () => { });
+        } else {
+            const iframe = document.createElement('iframe');
+            iframe.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:80mm;height:200mm;border:none;';
+            document.body.appendChild(iframe);
+            iframe.onload = () => {
+                iframe.contentWindow.print();
+                setTimeout(() => document.body.removeChild(iframe), 2000);
+            };
+            iframe.contentDocument.open();
+            iframe.contentDocument.write(html);
+            iframe.contentDocument.close();
+        }
+    }
+
+    $('#btnImprimir').on('click', function () {
+        imprimirTicketCajaInicial(construirDatosTicket(null));
+    });
+
+    /* ------------------------------------------------------------------
        LIMPIAR FORMULARIO
     ------------------------------------------------------------------ */
     $('#btnLimpiar').on('click', function () {
@@ -193,16 +252,7 @@ $(function () {
 
         function ejecutarGuardado() {
             // Construir arreglo de denominaciones
-            const detalles = [];
-            $('.qty-input').each(function () {
-                const qty = parseInt($(this).val()) || 0;
-                detalles.push({
-                    moneda: $(this).data('moneda'),
-                    denominacion: parseFloat($(this).data('denom')),
-                    cantidad: qty,
-                    total: parseFloat(($(this).data('denom') * qty).toFixed(2))
-                });
-            });
+            const detalles = obtenerDetallesActuales();
 
             const payload = {
                 fecha: fecha,
@@ -228,6 +278,11 @@ $(function () {
                 .done(function (res) {
                     if (res.ok) {
                         const destino = res.redirect || '/modulos/pos/ventas_historial.php';
+                        const datosTicket = construirDatosTicket(res.caja_inicial_id || null);
+
+                        // Imprimir automáticamente el comprobante de Caja Inicial
+                        imprimirTicketCajaInicial(datosTicket);
+
                         // Alerta de discrepancia de traspaso (no bloqueante)
                         if (res.flag_discrepancia && res.flag_discrepancia.tiene_discrepancia) {
                             const dif = res.flag_discrepancia.diferencia_c;
@@ -241,6 +296,13 @@ $(function () {
                                 icon: 'warning',
                                 confirmButtonColor: '#51B8AC',
                                 confirmButtonText: 'Continuar a Ventas',
+                                showDenyButton: true,
+                                denyButtonColor: '#64748b',
+                                denyButtonText: '<i class="bi bi-printer"></i> Reimprimir',
+                                preDeny: () => {
+                                    imprimirTicketCajaInicial(datosTicket);
+                                    return false;
+                                },
                                 allowOutsideClick: false,
                                 allowEscapeKey: false
                             }).then(() => {
@@ -254,6 +316,13 @@ $(function () {
                                 icon: 'success',
                                 confirmButtonColor: '#51B8AC',
                                 confirmButtonText: 'Continuar a Ventas',
+                                showDenyButton: true,
+                                denyButtonColor: '#64748b',
+                                denyButtonText: '<i class="bi bi-printer"></i> Reimprimir',
+                                preDeny: () => {
+                                    imprimirTicketCajaInicial(datosTicket);
+                                    return false;
+                                },
                                 allowOutsideClick: false,
                                 allowEscapeKey: false
                             }).then(() => {
@@ -272,20 +341,5 @@ $(function () {
                 });
         }
     });
-
-    /* ------------------------------------------------------------------
-       REFERENCIA ÚLTIMO CIERRE (solo lectura, carga al iniciar)
-    ------------------------------------------------------------------ */
-    $.get('/modulos/cierre/ajax/cierre_get_referencia_cajaini.php', function (res) {
-        if (!res.ok || !res.tiene_cierre) return;
-        const fmtC = n => 'C$ ' + parseFloat(n || 0).toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        const dt = res.cerrado_en
-            ? (typeof window.formatoFechaHoraPOS === 'function' ? window.formatoFechaHoraPOS(res.cerrado_en) : res.cerrado_en)
-            : '';
-        const txt = `<strong>Último cierre:</strong> ${dt} · Cajero: <strong>${res.cajero}</strong> · 
-            Conteo final: <strong>${fmtC(res.total_c)}</strong> · TC del cierre: <strong>C$ ${parseFloat(res.tc_cierre).toFixed(2)}</strong>`;
-        $('#refCierreTexto').html(txt);
-        $('#refCierreAnterior').show();
-    }, 'json').fail(function () {/* silencioso si falla */ });
 
 });

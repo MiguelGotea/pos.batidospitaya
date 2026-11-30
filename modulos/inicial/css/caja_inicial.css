@@ -186,6 +186,14 @@
     font-variant-numeric: tabular-nums;
     transition: border-color .2s, box-shadow .2s;
     background: #fafafa;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.ci-input-qty::-webkit-outer-spin-button,
+.ci-input-qty::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
 }
 
 .ci-input-qty:focus {
@@ -236,7 +244,7 @@
 
 /* ---- Barra de Total Efectivo Global ---- */
 .ci-total-global-bar {
-    background: linear-gradient(135deg, #0E544C 0%, #1d7a6f 100%);
+    background: #0E544C;
     color: #fff;
     border-radius: 12px;
     padding: 1.1rem 1.6rem;
@@ -298,7 +306,8 @@
     transform: none;
 }
 
-.ci-btn-limpiar {
+.ci-btn-limpiar,
+.ci-btn-imprimir {
     background: #f1f5f9;
     color: #475569;
     border: 1.5px solid #cbd5e1;
@@ -313,7 +322,8 @@
     transition: background .15s, border-color .15s;
 }
 
-.ci-btn-limpiar:hover {
+.ci-btn-limpiar:hover,
+.ci-btn-imprimir:hover {
     background: #e2e8f0;
     border-color: #94a3b8;
     color: #1e293b;

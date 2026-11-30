@@ -81,32 +81,21 @@ try {
         <div class="pos-content">
             <div class="container-fluid p-3">
 
-                <!-- ====== CABECERA: Fecha + Tipo de Cambio ====== -->
+                <!-- ====== CABECERA: Acciones ====== -->
                 <form id="formCajaInicial">
 
-                    <!-- Referencia del último cierre (solo lectura) -->
-                    <div id="refCierreAnterior" style="display:none;"
-                        class="alert alert-info d-flex align-items-start gap-2 mb-3 py-2 px-3">
-                        <i class="bi bi-info-circle-fill mt-1"></i>
-                        <div id="refCierreTexto" style="font-size:.85rem;"></div>
-                    </div>
+                    <input type="hidden" id="inputFecha" name="fecha" value="<?php echo $hoy; ?>">
+                    <input type="hidden" id="inputSucursalId" name="sucursal_id"
+                        value="<?php echo $sucursalId; ?>">
 
                     <div class="ci-header-card">
-                        <div class="ci-header-field">
-                            <label for="inputFecha"><i class="bi bi-calendar3 me-1"></i> Fecha del Conteo</label>
-                            <input type="date" class="form-control" id="inputFecha" name="fecha"
-                                value="<?php echo $hoy; ?>" readonly
-                                style="background-color: #f8fafc; cursor: default;">
-                        </div>
-
-                        <input type="hidden" id="inputSucursalId" name="sucursal_id"
-                            value="<?php echo $sucursalId; ?>">
-
                         <div class="ci-header-field ms-auto">
-                            <label>&nbsp;</label>
-                            <div class="d-flex gap-2">
+                            <div class="d-flex gap-2 flex-wrap">
                                 <button type="submit" class="ci-btn-guardar" id="btnGuardar">
                                     <i class="bi bi-save2-fill"></i> Guardar Caja Inicial
+                                </button>
+                                <button type="button" class="ci-btn-imprimir" id="btnImprimir">
+                                    <i class="bi bi-printer"></i> Imprimir
                                 </button>
                                 <button type="button" class="ci-btn-limpiar" id="btnLimpiar">
                                     <i class="bi bi-arrow-counterclockwise"></i> Limpiar
@@ -134,7 +123,7 @@ try {
                                 <table class="ci-table">
                                     <thead>
                                         <tr>
-                                            <th style="width:40%">Moneda</th>
+                                            <th style="width:40%">Denominación</th>
                                             <th class="text-center" style="width:30%">Cantidad</th>
                                             <th class="text-end" style="width:30%">Total</th>
                                         </tr>
@@ -165,7 +154,7 @@ try {
                                 <table class="ci-table">
                                     <thead>
                                         <tr>
-                                            <th style="width:40%">Moneda</th>
+                                            <th style="width:40%">Denominación</th>
                                             <th class="text-center" style="width:30%">Cantidad</th>
                                             <th class="text-end" style="width:30%">Total</th>
                                         </tr>
@@ -185,8 +174,6 @@ try {
                                             <td colspan="2" class="subtotal-label">
                                                 <i class="bi bi-arrow-left-right me-1"></i>
                                                 Dólares en Córdobas
-                                                <small style="opacity:.7;">(TC:
-                                                    <?php echo number_format($tipoCambio, 2); ?>)</small>
                                             </td>
                                             <td class="subtotal-value cordobizado-val" id="subtotalUSDenNIO">C$ 0.00
                                             </td>
@@ -215,14 +202,18 @@ try {
         </div>
     </div>
 
-    <!-- Tipo de cambio disponible para JS -->
+    <!-- Datos disponibles para JS -->
     <script>
         window.TIPO_CAMBIO = <?php echo json_encode($tipoCambio); ?>;
+        window.SUCURSAL_NOMBRE = <?php echo json_encode($sucursalNombre); ?>;
+        window.CAJERO_NOMBRE = <?php echo json_encode($_SESSION['pos_colaborador_nombre'] ?? 'Operador'); ?>;
     </script>
 
     <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/modulos/pos/js/pos_impresion_termica.js?v=<?php echo time(); ?>"></script>
+    <script src="js/caja_inicial_impresion.js?v=<?php echo time(); ?>"></script>
     <script src="js/caja_inicial.js?v=<?php echo time(); ?>"></script>
 </body>
 
