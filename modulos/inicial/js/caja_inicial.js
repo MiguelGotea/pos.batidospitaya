@@ -337,7 +337,7 @@ $(function () {
                     Swal.fire('Error de red', 'No se pudo conectar con el servidor.', 'error');
                 })
                 .always(function () {
-                    btn.prop('disabled', false).removeClass('saving').html('<i class="bi bi-save2-fill"></i> Guardar Caja Inicial');
+                    btn.prop('disabled', false).removeClass('saving').html('<i class="bi bi-save2-fill"></i> Guardar');
                 });
         }
     });

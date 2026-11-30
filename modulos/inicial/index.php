@@ -92,7 +92,7 @@ try {
                         <div class="ci-header-field ms-auto">
                             <div class="d-flex gap-2 flex-wrap">
                                 <button type="submit" class="ci-btn-guardar" id="btnGuardar">
-                                    <i class="bi bi-save2-fill"></i> Guardar Caja Inicial
+                                    <i class="bi bi-save2-fill"></i> Guardar
                                 </button>
                                 <button type="button" class="ci-btn-imprimir" id="btnImprimir">
                                     <i class="bi bi-printer"></i> Imprimir

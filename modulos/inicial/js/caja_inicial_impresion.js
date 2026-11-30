@@ -75,8 +75,8 @@
         const totalUSDenNIO = parseFloat(d.total_dolares_en_cordobas || (totalUSD * tc));
         const totalGlobal = parseFloat(d.total_efectivo_global || (totalNIO + totalUSDenNIO));
 
-        const nioRows = detalles.filter(r => r.moneda === 'NIO' && parseInt(r.cantidad, 10) > 0);
-        const usdRows = detalles.filter(r => r.moneda === 'USD' && parseInt(r.cantidad, 10) > 0);
+        const nioRows = detalles.filter(r => r.moneda === 'NIO');
+        const usdRows = detalles.filter(r => r.moneda === 'USD');
 
         let body = '';
 
@@ -96,52 +96,55 @@ ${sep2()}
 </table>
 ${sep2()}`;
 
-        /* ── Conteo por denominación ── */
+        /* ── Conteo por denominación (todas las denominaciones y cantidades) ── */
         body += titulo('CONTEO DE EFECTIVO');
 
-        if (nioRows.length > 0) {
-            body += `<div style="font-size:8pt;font-weight:bold;margin:2px 0;">Córdobas (NIO):</div>`;
-            body += `<table style="width:100%;font-size:7.8pt;border-collapse:collapse;">`;
-            nioRows.forEach(r => {
-                const denom = parseFloat(r.denominacion);
-                const denomStr = denom < 1 ? denom.toFixed(2) : denom.toFixed(2).replace('.00', '');
-                body += `<tr>
+        body += `<div style="font-size:8pt;font-weight:bold;margin:3px 0 2px;">Córdobas (NIO)</div>`;
+        body += `<table style="width:100%;font-size:7.8pt;border-collapse:collapse;">
+  <tr>
+    <th style="text-align:left;border-bottom:1px solid #000;padding-bottom:1mm;">Denominación</th>
+    <th style="text-align:center;border-bottom:1px solid #000;padding-bottom:1mm;">Cant.</th>
+    <th style="text-align:right;border-bottom:1px solid #000;padding-bottom:1mm;">Total</th>
+  </tr>`;
+        nioRows.forEach(r => {
+            const denom = parseFloat(r.denominacion);
+            const denomStr = denom < 1 ? denom.toFixed(2) : denom.toFixed(2).replace('.00', '');
+            const cant = parseInt(r.cantidad, 10) || 0;
+            body += `<tr>
   <td>C$ ${denomStr}</td>
-  <td style="text-align:center;">×${r.cantidad}</td>
+  <td style="text-align:center;">${cant}</td>
   <td style="text-align:right;">${fmtNIO(r.total)}</td>
 </tr>`;
-            });
-            body += `<tr style="border-top:1px solid #000;font-weight:bold;">
+        });
+        body += `<tr style="border-top:1px solid #000;font-weight:bold;">
   <td colspan="2">Total Córdobas</td>
   <td style="text-align:right;">${fmtNIO(totalNIO)}</td>
 </tr></table>`;
-        } else {
-            body += `<table style="width:100%;font-size:7.8pt;border-collapse:collapse;">
-  <tr style="font-weight:bold;"><td>Total Córdobas</td><td style="text-align:right;">${fmtNIO(totalNIO)}</td></tr>
-</table>`;
-        }
 
-        if (usdRows.length > 0) {
-            body += `<div style="font-size:8pt;font-weight:bold;margin:4px 0 2px;">Dólares (USD):</div>`;
-            body += `<table style="width:100%;font-size:7.8pt;border-collapse:collapse;">`;
-            usdRows.forEach(r => {
-                const denom = parseFloat(r.denominacion).toFixed(2).replace('.00', '');
-                body += `<tr>
+        body += `<div style="font-size:8pt;font-weight:bold;margin:5px 0 2px;">Dólares (USD)</div>`;
+        body += `<table style="width:100%;font-size:7.8pt;border-collapse:collapse;">
+  <tr>
+    <th style="text-align:left;border-bottom:1px solid #000;padding-bottom:1mm;">Denominación</th>
+    <th style="text-align:center;border-bottom:1px solid #000;padding-bottom:1mm;">Cant.</th>
+    <th style="text-align:right;border-bottom:1px solid #000;padding-bottom:1mm;">Total</th>
+  </tr>`;
+        usdRows.forEach(r => {
+            const denom = parseFloat(r.denominacion).toFixed(2).replace('.00', '');
+            const cant = parseInt(r.cantidad, 10) || 0;
+            body += `<tr>
   <td>$ ${denom}</td>
-  <td style="text-align:center;">×${r.cantidad}</td>
+  <td style="text-align:center;">${cant}</td>
   <td style="text-align:right;">${fmtUSD(r.total)}</td>
 </tr>`;
-            });
-            body += `<tr style="border-top:1px solid #000;font-weight:bold;">
-  <td>Total USD</td>
+        });
+        body += `<tr style="border-top:1px solid #000;font-weight:bold;">
+  <td colspan="2">Total Dólares</td>
   <td style="text-align:right;">${fmtUSD(totalUSD)}</td>
+</tr>
+<tr style="font-weight:bold;">
+  <td colspan="2">Dólares en Córdobas</td>
   <td style="text-align:right;">${fmtNIO(totalUSDenNIO)}</td>
 </tr></table>`;
-        } else {
-            body += `<table style="width:100%;font-size:7.8pt;border-collapse:collapse;margin-top:2px;">
-  <tr style="font-weight:bold;"><td>Total Dólares</td><td style="text-align:right;">${fmtUSD(totalUSD)}</td></tr>
-</table>`;
-        }
 
         /* ── Total global ── */
         body += `
