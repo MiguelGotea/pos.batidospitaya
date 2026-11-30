@@ -82,13 +82,13 @@
 
         /* ── Cabecera ── */
         body += `
-<div style="text-align:center;margin-bottom:4px;">
-  <img src="/assets/img/logo_pitaya.png" style="max-width:50mm;display:block;margin:0 auto 3px;" alt="Pitaya">
-  <div style="font-size:11pt;font-weight:bold;letter-spacing:0.5mm;">CAJA INICIAL</div>
-  <div style="font-size:9pt;">${d.sucursal || ''}</div>
+<div style="text-align:center;margin-bottom:2px;">
+  <img src="/assets/img/logo_pitaya.png" style="max-width:40mm;display:block;margin:0 auto 2px;" alt="Pitaya">
+  <div style="font-size:10pt;font-weight:bold;letter-spacing:0.4mm;">CAJA INICIAL</div>
+  <div style="font-size:8pt;">${d.sucursal || ''}</div>
 </div>
 ${sep2()}
-<table style="width:100%;font-size:8.5pt;border-collapse:collapse;">
+<table style="width:100%;font-size:7.5pt;border-collapse:collapse;line-height:1.25;">
   ${d.caja_inicial_id ? `<tr><td><b>Registro</b></td><td style="text-align:right;">#${d.caja_inicial_id}</td></tr>` : ''}
   <tr><td><b>Fecha</b></td><td style="text-align:right;">${fmtFecha(d.fecha)}</td></tr>
   <tr><td><b>Cajero</b></td><td style="text-align:right;">${d.cajero || ''}</td></tr>
@@ -96,60 +96,66 @@ ${sep2()}
 </table>
 ${sep2()}`;
 
-        /* ── Conteo por denominación (todas las denominaciones y cantidades) ── */
-        body += titulo('CONTEO DE EFECTIVO');
-
-        body += `<div style="font-size:8pt;font-weight:bold;margin:3px 0 2px;">Córdobas (NIO)</div>`;
-        body += `<table style="width:100%;font-size:7.8pt;border-collapse:collapse;">
+        /* ── Conteo por denominación: Córdobas (izq) y Dólares (der) ── */
+        let tablaNIO = `
+<div style="font-size:7pt;font-weight:bold;text-align:center;border-bottom:1px solid #000;padding-bottom:0.5mm;margin-bottom:1mm;">CÓRDOBAS (NIO)</div>
+<table style="width:100%;font-size:6.3pt;line-height:1.2;border-collapse:collapse;font-variant-numeric:tabular-nums;">
   <tr>
-    <th style="text-align:left;border-bottom:1px solid #000;padding-bottom:1mm;">Denominación</th>
-    <th style="text-align:center;border-bottom:1px solid #000;padding-bottom:1mm;">Cant.</th>
-    <th style="text-align:right;border-bottom:1px solid #000;padding-bottom:1mm;">Total</th>
+    <th style="text-align:left;border-bottom:1px solid #000;padding:0.4mm 0;">Den.</th>
+    <th style="text-align:center;border-bottom:1px solid #000;padding:0.4mm 0;">Cant</th>
+    <th style="text-align:right;border-bottom:1px solid #000;padding:0.4mm 0;">Total</th>
   </tr>`;
         nioRows.forEach(r => {
             const denom = parseFloat(r.denominacion);
             const denomStr = denom < 1 ? denom.toFixed(2) : denom.toFixed(2).replace('.00', '');
             const cant = parseInt(r.cantidad, 10) || 0;
-            body += `<tr>
-  <td>C$ ${denomStr}</td>
-  <td style="text-align:center;">${cant}</td>
-  <td style="text-align:right;">${fmtNIO(r.total)}</td>
+            tablaNIO += `<tr>
+  <td style="padding:0.35mm 0;white-space:nowrap;">${denomStr}</td>
+  <td style="text-align:center;padding:0.35mm 0;">${cant}</td>
+  <td style="text-align:right;padding:0.35mm 0;white-space:nowrap;">${fmtNIO(r.total)}</td>
 </tr>`;
         });
-        body += `<tr style="border-top:1px solid #000;font-weight:bold;">
-  <td colspan="2">Total Córdobas</td>
-  <td style="text-align:right;">${fmtNIO(totalNIO)}</td>
+        tablaNIO += `<tr style="border-top:1px solid #000;font-weight:bold;">
+  <td colspan="2" style="padding-top:0.6mm;">Total NIO</td>
+  <td style="text-align:right;padding-top:0.6mm;white-space:nowrap;">${fmtNIO(totalNIO)}</td>
 </tr></table>`;
 
-        body += `<div style="font-size:8pt;font-weight:bold;margin:5px 0 2px;">Dólares (USD)</div>`;
-        body += `<table style="width:100%;font-size:7.8pt;border-collapse:collapse;">
+        let tablaUSD = `
+<div style="font-size:7pt;font-weight:bold;text-align:center;border-bottom:1px solid #000;padding-bottom:0.5mm;margin-bottom:1mm;">DÓLARES (USD)</div>
+<table style="width:100%;font-size:6.3pt;line-height:1.2;border-collapse:collapse;font-variant-numeric:tabular-nums;">
   <tr>
-    <th style="text-align:left;border-bottom:1px solid #000;padding-bottom:1mm;">Denominación</th>
-    <th style="text-align:center;border-bottom:1px solid #000;padding-bottom:1mm;">Cant.</th>
-    <th style="text-align:right;border-bottom:1px solid #000;padding-bottom:1mm;">Total</th>
+    <th style="text-align:left;border-bottom:1px solid #000;padding:0.4mm 0;">Den.</th>
+    <th style="text-align:center;border-bottom:1px solid #000;padding:0.4mm 0;">Cant</th>
+    <th style="text-align:right;border-bottom:1px solid #000;padding:0.4mm 0;">Total</th>
   </tr>`;
         usdRows.forEach(r => {
             const denom = parseFloat(r.denominacion).toFixed(2).replace('.00', '');
             const cant = parseInt(r.cantidad, 10) || 0;
-            body += `<tr>
-  <td>$ ${denom}</td>
-  <td style="text-align:center;">${cant}</td>
-  <td style="text-align:right;">${fmtUSD(r.total)}</td>
+            tablaUSD += `<tr>
+  <td style="padding:0.35mm 0;white-space:nowrap;">$${denom}</td>
+  <td style="text-align:center;padding:0.35mm 0;">${cant}</td>
+  <td style="text-align:right;padding:0.35mm 0;white-space:nowrap;">${fmtUSD(r.total)}</td>
 </tr>`;
         });
-        body += `<tr style="border-top:1px solid #000;font-weight:bold;">
-  <td colspan="2">Total Dólares</td>
-  <td style="text-align:right;">${fmtUSD(totalUSD)}</td>
+        tablaUSD += `<tr style="border-top:1px solid #000;font-weight:bold;">
+  <td colspan="2" style="padding-top:0.6mm;">Total USD</td>
+  <td style="text-align:right;padding-top:0.6mm;white-space:nowrap;">${fmtUSD(totalUSD)}</td>
 </tr>
 <tr style="font-weight:bold;">
-  <td colspan="2">Dólares en Córdobas</td>
-  <td style="text-align:right;">${fmtNIO(totalUSDenNIO)}</td>
+  <td colspan="2" style="padding-top:0.4mm;">En C$</td>
+  <td style="text-align:right;padding-top:0.4mm;white-space:nowrap;">${fmtNIO(totalUSDenNIO)}</td>
 </tr></table>`;
+
+        body += `
+<div style="display:flex;gap:2.5mm;align-items:flex-start;width:100%;">
+  <div style="flex:1;min-width:0;">${tablaNIO}</div>
+  <div style="flex:1;min-width:0;border-left:1px dashed #000;padding-left:2mm;">${tablaUSD}</div>
+</div>`;
 
         /* ── Total global ── */
         body += `
 ${sep()}
-<table style="width:100%;font-size:9.5pt;font-weight:bold;border-collapse:collapse;margin:2px 0;">
+<table style="width:100%;font-size:8.8pt;font-weight:bold;border-collapse:collapse;margin:1.5px 0;">
   <tr>
     <td>TOTAL CAJA INICIAL</td>
     <td style="text-align:right;">${fmtNIO(totalGlobal)}</td>
@@ -159,10 +165,10 @@ ${sep()}
         /* ── Firma ── */
         body += `
 ${sep2()}
-<div style="font-size:7.5pt;margin-top:3mm;">Generado: ${fmtDT(d.generado_en || new Date())}</div>
-<div style="margin-top:10mm;font-size:8pt;">Firma cajero: ____________________</div>
-<div style="margin-top:2mm;font-size:8pt;">Nombre: ${d.cajero || ''}</div>
-<div style="margin-bottom:5mm;"></div>`;
+<div style="font-size:7pt;margin-top:2mm;">Generado: ${fmtDT(d.generado_en || new Date())}</div>
+<div style="margin-top:7mm;font-size:7.5pt;">Firma cajero: ____________________</div>
+<div style="margin-top:1.5mm;font-size:7.5pt;">Nombre: ${d.cajero || ''}</div>
+<div style="margin-bottom:3mm;"></div>`;
 
         return (typeof plantillaBase === 'function')
             ? plantillaBase(body)
