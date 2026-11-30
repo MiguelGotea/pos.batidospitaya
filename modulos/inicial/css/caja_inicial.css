@@ -306,8 +306,7 @@
     transform: none;
 }
 
-.ci-btn-limpiar,
-.ci-btn-imprimir {
+.ci-btn-limpiar {
     background: #f1f5f9;
     color: #475569;
     border: 1.5px solid #cbd5e1;
@@ -322,8 +321,7 @@
     transition: background .15s, border-color .15s;
 }
 
-.ci-btn-limpiar:hover,
-.ci-btn-imprimir:hover {
+.ci-btn-limpiar:hover {
     background: #e2e8f0;
     border-color: #94a3b8;
     color: #1e293b;

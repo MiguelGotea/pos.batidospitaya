@@ -187,10 +187,6 @@ $(function () {
         }
     }
 
-    $('#btnImprimir').on('click', function () {
-        imprimirTicketCajaInicial(construirDatosTicket(null));
-    });
-
     /* ------------------------------------------------------------------
        LIMPIAR FORMULARIO
     ------------------------------------------------------------------ */

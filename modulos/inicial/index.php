@@ -94,9 +94,6 @@ try {
                                 <button type="submit" class="ci-btn-guardar" id="btnGuardar">
                                     <i class="bi bi-save2-fill"></i> Guardar
                                 </button>
-                                <button type="button" class="ci-btn-imprimir" id="btnImprimir">
-                                    <i class="bi bi-printer"></i> Imprimir
-                                </button>
                                 <button type="button" class="ci-btn-limpiar" id="btnLimpiar">
                                     <i class="bi bi-arrow-counterclockwise"></i> Limpiar
                                 </button>
