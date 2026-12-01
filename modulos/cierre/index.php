@@ -101,54 +101,61 @@ $jsConfig = json_encode([
                                 </div>
                             </div>
 
-                            <!-- Efectivo NIO -->
+                            <!-- Efectivo NIO y USD -->
                             <div class="cierre-seccion">
-                                <div class="cierre-seccion-titulo">
-                                    <i class="bi bi-cash-coin"></i> Efectivo Córdobas (NIO)
-                                </div>
                                 <div class="ci-layout-tablas">
-                                    <div class="ci-card">
-                                        <table class="ci-table">
-                                            <thead>
-                                                <tr>
-                                                    <th style="width:40%">Denominación</th>
-                                                    <th class="text-center" style="width:30%">Cantidad</th>
-                                                    <th class="text-end" style="width:30%">Total</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody id="tablaNIOBody"></tbody>
-                                            <tfoot>
-                                                <tr class="ci-subtotal-row">
-                                                    <td colspan="2" class="subtotal-label">Total Córdobas</td>
-                                                    <td class="subtotal-value" id="subtotalNIO">C$ 0.00</td>
-                                                </tr>
-                                            </tfoot>
-                                        </table>
+                                    <div>
+                                        <div class="cierre-seccion-titulo">
+                                            <i class="bi bi-cash-coin"></i> Efectivo Córdobas (NIO)
+                                        </div>
+                                        <div class="ci-card">
+                                            <table class="ci-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th style="width:40%">Denominación</th>
+                                                        <th class="text-center" style="width:30%">Cantidad</th>
+                                                        <th class="text-end" style="width:30%">Total</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="tablaNIOBody"></tbody>
+                                                <tfoot>
+                                                    <tr class="ci-subtotal-row">
+                                                        <td colspan="2" class="subtotal-label">Total Córdobas</td>
+                                                        <td class="subtotal-value" id="subtotalNIO">C$ 0.00</td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
                                     </div>
 
                                     <!-- Efectivo USD -->
-                                    <div class="ci-card">
-                                        <table class="ci-table">
-                                            <thead>
-                                                <tr>
-                                                    <th style="width:40%">Denominación</th>
-                                                    <th class="text-center" style="width:30%">Cantidad</th>
-                                                    <th class="text-end" style="width:30%">Total</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody id="tablaUSDBody"></tbody>
-                                            <tfoot>
-                                                <tr class="ci-subtotal-row">
-                                                    <td colspan="2" class="subtotal-label">Total Dólares</td>
-                                                    <td class="subtotal-value usd-val" id="subtotalUSD">$ 0.00</td>
-                                                </tr>
-                                                <tr class="ci-subtotal-row">
-                                                    <td colspan="2" class="subtotal-label">USD en C$ <small
-                                                            class="opacity-50">(TC: <?= $tcFormateado ?>)</small></td>
-                                                    <td class="subtotal-value" id="subtotalUSDenNIO">C$ 0.00</td>
-                                                </tr>
-                                            </tfoot>
-                                        </table>
+                                    <div>
+                                        <div class="cierre-seccion-titulo">
+                                            <i class="bi bi-currency-dollar"></i> Efectivo Dólares (USD)
+                                        </div>
+                                        <div class="ci-card">
+                                            <table class="ci-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th style="width:40%">Denominación</th>
+                                                        <th class="text-center" style="width:30%">Cantidad</th>
+                                                        <th class="text-end" style="width:30%">Total</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="tablaUSDBody"></tbody>
+                                                <tfoot>
+                                                    <tr class="ci-subtotal-row">
+                                                        <td colspan="2" class="subtotal-label">Total Dólares</td>
+                                                        <td class="subtotal-value usd-val" id="subtotalUSD">$ 0.00</td>
+                                                    </tr>
+                                                    <tr class="ci-subtotal-row">
+                                                        <td colspan="2" class="subtotal-label">USD en C$ <small
+                                                                class="opacity-50">(TC: <?= $tcFormateado ?>)</small></td>
+                                                        <td class="subtotal-value" id="subtotalUSDenNIO">C$ 0.00</td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="ci-total-global-bar mt-2">
@@ -235,7 +242,6 @@ $jsConfig = json_encode([
                                     <span class="cierre-paso-num">2</span>
                                     <div>
                                         <h5 class="mb-0">Resultados del Conteo</h5>
-                                        <small class="text-muted">Revisa diferencias y reconta si es necesario</small>
                                     </div>
                                 </div>
 
@@ -249,7 +255,7 @@ $jsConfig = json_encode([
                                     <div class="cierre-seccion">
                                         <div class="cierre-seccion-titulo">
                                             <i class="bi bi-chat-left-text-fill text-danger"></i>
-                                            Comentario requerido (concepto fuera de tolerancia)
+                                            Comentario requerido (concepto que no cuadra)
                                         </div>
                                         <div id="listaComentarios" class="mt-2"></div>
                                     </div>

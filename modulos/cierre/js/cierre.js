@@ -22,6 +22,7 @@ $(function () {
     /* ── Helpers formato ──────────────────────────────────────── */
     const fmtNIO = n => 'C$ ' + parseFloat(n || 0).toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const fmtUSD = n => '$ ' + parseFloat(n || 0).toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtNIO1 = n => 'C$ ' + parseFloat(n || 0).toLocaleString('es-NI', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     const fmtNIOInt = n => 'C$ ' + Math.round(parseFloat(n || 0)).toLocaleString('es-NI', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
     const fmtUSDInt = n => '$ ' + Math.round(parseFloat(n || 0)).toLocaleString('es-NI', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
@@ -266,19 +267,13 @@ $(function () {
             const cls = ok ? 'res-ok' : 'res-fuera';
             const badge = ok
                 ? '<span class="badge-cuadra">✓ Cuadra</span>'
-                : '<span class="badge-fuera-tol">✗ Fuera de tolerancia</span>';
+                : '<span class="badge-fuera-tol">✗ No cuadra</span>';
             const dif = parseFloat(d.diferencia);
             const difCls = dif < 0 ? 'text-faltante' : (dif > 0 ? 'text-sobrante' : '');
-            const difStr = (dif > 0 ? '+' : '') + fmtNIO(dif);
+            const difStr = (dif > 0 ? '+' : '') + fmtNIO1(dif);
             const intentosUsados = parseInt(d.intento_actual) || 0;
             const intentosRestantes = MAX_RECONTEOS - intentosUsados;
             const puedeRecontar = !ok && intentosRestantes > 0;
-
-            let extraCupones = '';
-            if (conc === 'cupones') {
-                const difCant = parseInt(d.diferencia_cant) || 0;
-                extraCupones = `<br><small class="text-muted">Cant. esperada: ${d.cantidad_esperada} | Contada: ${d.cantidad_contada} | Dif: ${difCant > 0 ? '+' : ''}${difCant}</small>`;
-            }
 
             if (!ok) hayFueraTolerancia = true;
 
@@ -290,8 +285,8 @@ $(function () {
 
             html += `<tr class="${cls}">
                 <td>${nombres[conc] || conc}</td>
-                <td class="text-end">${fmtNIO(d.esperado)}${extraCupones}</td>
-                <td class="text-end">${fmtNIO(d.contado)}</td>
+                <td class="text-end">${fmtNIO1(d.esperado)}</td>
+                <td class="text-end">${fmtNIO1(d.contado)}</td>
                 <td class="text-end ${difCls}">${difStr}</td>
                 <td class="text-center">${badge}</td>
                 <td class="text-center">
