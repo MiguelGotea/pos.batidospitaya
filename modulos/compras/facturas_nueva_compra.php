@@ -46,10 +46,18 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/core/layout/pos_header.php';
                                 <input type="date" id="fecha" class="form-control">
                             </div>
 
-                            <div class="col-sm-12">
+                            <div class="col-sm-6">
                                 <label class="form-label" for="idProveedor">Proveedor</label>
                                 <select id="idProveedor" class="form-select">
                                     <option value="">— Seleccionar proveedor —</option>
+                                </select>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <label class="form-label" for="origenCompra">Origen</label>
+                                <select id="origenCompra" class="form-select">
+                                    <option value="CAJA">CAJA</option>
+                                    <option value="CENTRAL">CENTRAL</option>
                                 </select>
                             </div>
 
