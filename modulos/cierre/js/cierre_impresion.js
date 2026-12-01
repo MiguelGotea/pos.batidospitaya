@@ -13,8 +13,8 @@
 (function(window) {
 
     /* ── Helpers ──────────────────────────────────────────────── */
-    const fmtNIO = n => 'C$ ' + parseFloat(n||0).toLocaleString('es-NI', {minimumFractionDigits:2, maximumFractionDigits:2});
-    const fmtUSD = n => '$ '  + parseFloat(n||0).toLocaleString('es-NI', {minimumFractionDigits:2, maximumFractionDigits:2});
+    const fmtNIO = n => Math.round(parseFloat(n || 0)).toLocaleString('es-NI', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    const fmtUSD = n => '$ ' + Math.round(parseFloat(n || 0)).toLocaleString('es-NI', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
     const MESES_CIERRE = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
@@ -97,16 +97,14 @@
         /* ── Cabecera ── */
         body += `
 <div style="text-align:center;margin-bottom:4px;">
-  <img src="/assets/img/logo_pitaya.png" style="max-width:50mm;display:block;margin:0 auto 3px;" alt="Pitaya">
   <div style="font-size:11pt;font-weight:bold;letter-spacing:0.5mm;">CIERRE DE TURNO</div>
   <div style="font-size:9pt;">${c.sucursal || ''}</div>
 </div>
 ${sep2()}
 <table style="width:100%;font-size:8.5pt;border-collapse:collapse;">
-  <tr><td><b>Turno</b></td><td style="text-align:right;">#${c.numero_turno || 1}</td></tr>
   <tr><td><b>Fecha</b></td><td style="text-align:right;">${fmtFecha(c.fecha || c.corte_actual)}</td></tr>
   <tr><td><b>Cajero</b></td><td style="text-align:right;">${c.cajero || ''}</td></tr>
-  <tr><td><b>TC del día</b></td><td style="text-align:right;">C$ ${parseFloat(tc).toFixed(2)} / USD</td></tr>
+  <tr><td><b>TC del día</b></td><td style="text-align:right;">${parseFloat(tc).toFixed(2)} / USD</td></tr>
   <tr><td><b>Inicio del corte</b></td><td style="text-align:right;">${fmtDT(c.corte_anterior)}</td></tr>
   <tr><td><b>Fin del corte</b></td><td style="text-align:right;">${fmtDT(c.corte_actual)}</td></tr>
 </table>
@@ -116,7 +114,7 @@ ${sep2()}`;
         body += titulo('VENTAS DEL TURNO');
         body += `<table style="width:100%;font-size:8.5pt;border-collapse:collapse;">
   <tr><td>Total tickets</td><td style="text-align:right;">${ventas.total_facturas || 0}</td></tr>
-  <tr><td>Total C$</td><td style="text-align:right;">${fmtNIO(ventas.suma_total)}</td></tr>
+  <tr><td>Total</td><td style="text-align:right;">${fmtNIO(ventas.suma_total)}</td></tr>
   <tr><td>Caja inicial</td><td style="text-align:right;">${fmtNIO(c.caja_inicial_c)}</td></tr>
 </table>${sep()}`;
 
@@ -145,9 +143,6 @@ ${sep2()}`;
             if (cc.comentario) {
                 body += `<tr><td colspan="5" style="font-style:italic;font-size:7pt;padding-left:3mm;">↳ ${cc.comentario}</td></tr>`;
             }
-            if (cc.concepto === 'cupones' && cc.cantidad_esperada !== null) {
-                body += `<tr><td colspan="5" style="font-size:7pt;padding-left:3mm;">Cant. esp.: ${cc.cantidad_esperada} | Contada: ${cc.cantidad_contada}</td></tr>`;
-            }
         });
         body += `</table>${sep()}`;
 
@@ -162,8 +157,10 @@ ${sep2()}`;
                 body += `<table style="width:100%;font-size:7.5pt;border-collapse:collapse;">`;
                 nioRows.forEach(r => {
                     if (parseInt(r.cantidad) > 0) {
+                        const denomNum = parseFloat(r.denominacion);
+                        const denomLbl = denomNum < 1 ? denomNum.toFixed(2) : denomNum.toFixed(0);
                         body += `<tr>
-  <td>C$ ${parseFloat(r.denominacion).toFixed(2)}</td>
+  <td>${denomLbl}</td>
   <td style="text-align:center;">×${r.cantidad}</td>
   <td style="text-align:right;">${fmtNIO(r.monto)}</td>
 </tr>`;
@@ -181,7 +178,7 @@ ${sep2()}`;
                 usdRows.forEach(r => {
                     if (parseInt(r.cantidad) > 0) {
                         body += `<tr>
-  <td>$ ${parseFloat(r.denominacion).toFixed(2)}</td>
+  <td>$ ${parseFloat(r.denominacion).toFixed(0)}</td>
   <td style="text-align:center;">×${r.cantidad}</td>
   <td style="text-align:right;">${fmtUSD(r.monto)}</td>
 </tr>`;
@@ -238,14 +235,6 @@ ${sep2()}`;
   <td colspan="2">Total PedidosYa</td><td style="text-align:right;">${fmtNIO(totPY)}</td>
 </tr></table>${sep()}`;
         }
-
-        /* ── Intentos de conteo ── */
-        body += titulo('INTENTOS DE CONTEO');
-        body += `<table style="width:100%;font-size:7.5pt;border-collapse:collapse;">`;
-        conceptos.forEach(cc => {
-            body += `<tr><td>${nombresConc[cc.concepto]||cc.concepto}</td><td style="text-align:right;">${cc.intentos_usados} de 3</td></tr>`;
-        });
-        body += `</table>${sep()}`;
 
         /* ── Firma ── */
         body += `
