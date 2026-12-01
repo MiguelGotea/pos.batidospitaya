@@ -97,9 +97,7 @@ $jsConfig = json_encode([
                             <div class="cierre-paso-titulo">
                                 <span class="cierre-paso-num">1</span>
                                 <div>
-                                    <h5 class="mb-0">Conteo de Caja <span class="badge bg-warning text-dark ms-2"
-                                            style="font-size:.7rem;">CIEGO</span></h5>
-
+                                    <h5 class="mb-0">Primer Conteo de caja</h5>
                                 </div>
                             </div>
 
@@ -166,7 +164,7 @@ $jsConfig = json_encode([
                                 </div>
                                 <div class="row g-3 mt-1">
                                     <!-- Cupones -->
-                                    <div class="col-md-6 col-lg-4">
+                                    <div class="col-md-6 col-lg-3">
                                         <div class="cierre-input-card" id="cardCupones">
                                             <label class="cierre-input-label">
                                                 <i class="bi bi-ticket-perforated-fill text-warning"></i> Cupones
@@ -188,7 +186,7 @@ $jsConfig = json_encode([
                                         </div>
                                     </div>
                                     <!-- Transferencia -->
-                                    <div class="col-md-6 col-lg-4">
+                                    <div class="col-md-6 col-lg-3">
                                         <div class="cierre-input-card" id="cardTransferencia">
                                             <label class="cierre-input-label">
                                                 <i class="bi bi-phone-fill text-info"></i> Transferencia C$
@@ -199,29 +197,23 @@ $jsConfig = json_encode([
                                         </div>
                                     </div>
                                     <!-- Tarjeta POS -->
-                                    <div class="col-md-6 col-lg-4">
+                                    <div class="col-md-6 col-lg-3">
                                         <div class="cierre-input-card" id="cardTarjeta">
                                             <label class="cierre-input-label">
                                                 <i class="bi bi-credit-card-fill text-primary"></i> Tarjeta / POS Banco C$
                                             </label>
                                             <input type="number" id="tarjetaMonto" class="form-control cierre-input-num"
                                                 min="0" step="1" value="0" placeholder="0">
-                                            <small class="text-muted">Ingresa el total del voucher del datáfono</small>
                                         </div>
                                     </div>
                                     <!-- PedidosYa -->
-                                    <div class="col-md-6 col-lg-4">
+                                    <div class="col-md-6 col-lg-3">
                                         <div class="cierre-input-card" id="cardPedidosYa">
                                             <label class="cierre-input-label">
                                                 <i class="bi bi-bag-fill" style="color:#ff6900;"></i> PedidosYa C$
                                             </label>
                                             <input type="number" id="pedidosyaMonto" class="form-control cierre-input-num"
                                                 min="0" step="1" value="0" placeholder="0">
-                                            <small class="text-muted">Total que muestra la app/equipo PedidosYa</small>
-                                            <button type="button" class="btn btn-link btn-sm p-0 mt-1"
-                                                id="btnVerFacturasPY">
-                                                <i class="bi bi-list-ul"></i> Ver tickets del turno
-                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -340,26 +332,6 @@ $jsConfig = json_encode([
                 </div>
                 <div class="modal-footer">
                     <strong>Total del turno: <span id="totalVentasConceptoModal">C$ 0.00</span></strong>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal PedidosYa Tickets -->
-    <div class="modal fade" id="modalPedidosYa" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header" style="background:#ff6900; color:#fff;">
-                    <h5 class="modal-title"><i class="bi bi-bag-fill me-2"></i>Tickets PedidosYa del Turno</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body" id="modalPedidosYaBody">
-                    <div class="text-center py-4">
-                        <div class="spinner-border"></div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <strong>Total esperado PedidosYa: <span id="totalEsperadoPY">C$ 0.00</span></strong>
                 </div>
             </div>
         </div>

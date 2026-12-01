@@ -22,19 +22,20 @@ $(function () {
     /* ── Helpers formato ──────────────────────────────────────── */
     const fmtNIO = n => 'C$ ' + parseFloat(n || 0).toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const fmtUSD = n => '$ ' + parseFloat(n || 0).toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtNIOInt = n => 'C$ ' + Math.round(parseFloat(n || 0)).toLocaleString('es-NI', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    const fmtUSDInt = n => '$ ' + Math.round(parseFloat(n || 0)).toLocaleString('es-NI', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
     /* ─────────────────────────────────────────────────────────────
        CONSTRUCCIÓN TABLAS DE DENOMINACIÓN
        ───────────────────────────────────────────────────────────── */
     function buildRowDenom(denom, moneda, prefijo) {
-        const cls = moneda === 'NIO' ? '' : 'usd';
         const labelF = moneda === 'NIO'
             ? (denom < 1 ? denom.toFixed(2) : denom.toFixed(2).replace('.00', ''))
             : denom;
         const idKey = String(denom).replace('.', '_');
         return `
         <tr data-moneda="${moneda}" data-denom="${denom}">
-            <td><span class="denom-label ${cls}"><span class="denom-tag">${labelF}</span></span></td>
+            <td>${labelF}</td>
             <td class="text-center">
                 <input type="number" class="ci-input-qty qty-input"
                     min="0" step="1" value="0"
@@ -42,7 +43,7 @@ $(function () {
                     id="${prefijo}_${moneda}_${idKey}" autocomplete="off">
             </td>
             <td class="text-end ci-row-total" id="${prefijo}_total_${moneda}_${idKey}">
-                ${moneda === 'NIO' ? fmtNIO(0) : fmtUSD(0)}
+                ${moneda === 'NIO' ? fmtNIOInt(0) : fmtUSDInt(0)}
             </td>
         </tr>`;
     }
@@ -61,7 +62,7 @@ $(function () {
             const sub = d * q;
             totalNIO += sub;
             const key = String(d).replace('.', '_');
-            $(`#${prefijo}_total_NIO_${key}`).text(fmtNIO(sub));
+            $(`#${prefijo}_total_NIO_${key}`).text(fmtNIOInt(sub));
         });
         $(`input.qty-input[id^="${prefijo}_USD_"]`).each(function () {
             const d = parseFloat($(this).data('denom'));
@@ -69,7 +70,7 @@ $(function () {
             const sub = d * q;
             totalUSD += sub;
             const key = String(d).replace('.', '_');
-            $(`#${prefijo}_total_USD_${key}`).text(fmtUSD(sub));
+            $(`#${prefijo}_total_USD_${key}`).text(fmtUSDInt(sub));
         });
         return { totalNIO, totalUSD, totalGlobal: totalNIO + totalUSD * TC };
     }
@@ -134,44 +135,11 @@ $(function () {
             return d.toLocaleDateString('es-NI') + ' ' + d.toLocaleTimeString('es-NI', { hour: '2-digit', minute: '2-digit' });
         };
         $('#infoTurno').html(`
-            <strong>Turno #${cierre.numero_turno}</strong>
+            <span>Inicio: <strong>${fmtDT(cierre.corte_anterior)}</strong></span>
             &nbsp;|&nbsp;
-            <span>Inicio del rango: <strong>${fmtDT(cierre.corte_anterior)}</strong></span>
-            &nbsp;|&nbsp;
-            <span>Fin del rango (corte): <strong>${fmtDT(cierre.corte_actual)}</strong></span>
+            <span>Final (corte): <strong>${fmtDT(cierre.corte_actual)}</strong></span>
         `);
     }
-
-    /* ─────────────────────────────────────────────────────────────
-       BOTÓN VER FACTURAS PEDIDOSYA
-       ───────────────────────────────────────────────────────────── */
-    $('#btnVerFacturasPY').on('click', function () {
-        if (!cierreId) return;
-        $('#modalPedidosYaBody').html('<div class="text-center py-4"><div class="spinner-border"></div></div>');
-        $('#modalPedidosYa').modal('show');
-        $.get('ajax/cierre_get_pedidosya_facturas.php', { cierre_id: cierreId }, function (res) {
-            if (!res.ok) {
-                $('#modalPedidosYaBody').html('<div class="alert alert-danger">' + res.mensaje + '</div>');
-                return;
-            }
-            const rows = res.facturas.map(f => {
-                const horaStr = typeof window.formatoHoraPOS === 'function' ? window.formatoHoraPOS(f.fecha_hora) : f.fecha_hora;
-                return `<tr>
-                    <td>${f.id}</td>
-                    <td>${horaStr}</td>
-                    <td>${f.cliente || 'General'}</td>
-                    <td class="text-end">${fmtNIO(f.total)}</td>
-                </tr>`;
-            }).join('');
-            $('#modalPedidosYaBody').html(rows
-                ? `<table class="table table-sm"><thead><tr><th>Ticket</th><th>Hora</th><th>Cliente</th><th class="text-end">Total</th></tr></thead><tbody>${rows}</tbody></table>`
-                : '<p class="text-center text-muted py-3">No hay tickets PedidosYa en este turno.</p>'
-            );
-            $('#totalEsperadoPY').text(fmtNIO(res.total_esperado));
-        }, 'json').fail(function () {
-            $('#modalPedidosYaBody').html('<div class="alert alert-danger">Error de red.</div>');
-        });
-    });
 
     /* ─────────────────────────────────────────────────────────────
        GUARDAR CONTEO INICIAL (CIEGO)
