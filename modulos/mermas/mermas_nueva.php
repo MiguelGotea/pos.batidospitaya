@@ -26,95 +26,88 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/core/layout/pos_header.php';
 
         <div class="pos-content pos-content-fluid">
 
-            <!-- Barra superior -->
-            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-                <a href="mermas_historial.php" class="btn-cancelar-merma">
-                    <i class="bi bi-arrow-left"></i> Volver al Historial
-                </a>
+            <!-- Caja 1: Buscar y Agregar Producto -->
+            <div class="card-merma card-buscador mb-3">
+                <div class="card-header-merma">
+                    <i class="bi bi-search"></i> Buscar y Agregar Producto
+                </div>
+                <div class="card-body-merma">
+                    <form class="form-cabecera" onsubmit="return false;">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-lg-3 col-md-6 position-relative">
+                                <label class="form-label" for="input-busqueda-producto">Producto</label>
+                                <input type="text" id="input-busqueda-producto" class="form-control"
+                                       placeholder="Escriba para buscar producto..." autocomplete="off">
+                                <div id="dropdown-productos" class="dropdown-menu w-100 shadow-sm"
+                                     style="max-height: 250px; overflow-y: auto; display: none; z-index: 1050;"></div>
+                            </div>
+
+                            <div class="col-lg-2 col-md-6">
+                                <label class="form-label" for="input-cantidad-merma">Cantidad</label>
+                                <input type="number" id="input-cantidad-merma" class="form-control"
+                                       placeholder="Cantidad" min="0.01" step="0.01">
+                            </div>
+
+                            <div class="col-lg-3 col-md-6">
+                                <label class="form-label" for="idTipoIncidencia">Tipo de Incidencia</label>
+                                <select id="idTipoIncidencia" class="form-select">
+                                    <option value="">— Seleccionar tipo —</option>
+                                </select>
+                            </div>
+
+                            <div class="col-lg-2 col-md-6">
+                                <label class="form-label" for="observacion">Observación <span style="font-weight:400;color:#94a3b8;">(opcional)</span></label>
+                                <input type="text" id="observacion" class="form-control"
+                                       placeholder="Observación…" maxlength="500">
+                            </div>
+
+                            <div class="col-lg-2 col-md-12">
+                                <button type="button" id="btnAgregarProducto" class="btn-agregar-prod w-100 justify-content-center" style="height: 38px;">
+                                    <i class="bi bi-plus-lg"></i> Agregar
+                                </button>
+                            </div>
+                        </div>
+                        <div id="infoTipo" class="merma-tipo-info mt-2" style="display:none;"></div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Caja 2: Productos con Merma -->
+            <div class="card-merma w-100">
+                <div class="card-header-merma">
+                    <i class="bi bi-list-ul"></i> Productos con Merma
+                </div>
+                <div class="card-body-merma p-0">
+                    <div class="table-responsive">
+                        <table class="tabla-detalle-merma w-100">
+                            <thead>
+                                <tr>
+                                    <th style="width:45px;">#</th>
+                                    <th>Producto</th>
+                                    <th style="width:120px;">Cantidad</th>
+                                    <th>Tipo de Incidencia</th>
+                                    <th>Observación</th>
+                                    <th style="width:70px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaDetalleBody">
+                                <tr>
+                                    <td colspan="6" class="empty-detalle">
+                                        <i class="bi bi-box-seam me-1"></i>Busque y agregue productos arriba.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón Guardar Merma abajo del formulario -->
+            <div class="d-flex justify-content-end mt-3">
                 <button id="btnGuardar" class="btn-guardar-merma" onclick="guardarMerma()">
                     <i class="bi bi-floppy me-1"></i>Guardar Merma
                 </button>
             </div>
-
-            <!-- Layout split -->
-            <div class="mermas-layout">
-
-                <!-- Panel izquierdo: Cabecera + Detalle -->
-                <div>
-                    <!-- Card cabecera -->
-                    <div class="card-merma mb-3">
-                        <div class="card-header-merma">
-                            <i class="fas fa-box-open"></i> Datos de la Merma
-                        </div>
-                        <div class="card-body-merma">
-                            <form class="form-cabecera" onsubmit="return false;">
-                                <div class="row g-3">
-
-                                    <div class="col-sm-12">
-                                        <label class="form-label" for="idTipoIncidencia">Tipo de Incidencia</label>
-                                        <select id="idTipoIncidencia" class="form-select">
-                                            <option value="">— Seleccionar tipo —</option>
-                                        </select>
-                                        <div id="infoTipo" class="merma-tipo-info mt-1" style="display:none;"></div>
-                                    </div>
-
-                                    <div class="col-sm-12">
-                                        <label class="form-label" for="observacion">Observación <span style="font-weight:400;color:#94a3b8;">(opcional)</span></label>
-                                        <textarea id="observacion" class="form-control" rows="2"
-                                                  placeholder="Descripción de la merma…" maxlength="500"></textarea>
-                                    </div>
-
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-
-                    <!-- Card detalle (líneas de productos) -->
-                    <div class="card-merma">
-                        <div class="card-header-merma">
-                            <i class="bi bi-list-ul"></i> Productos con Merma
-                        </div>
-                        <div class="card-body-merma p-0">
-                            <table class="tabla-detalle-merma w-100">
-                                <thead>
-                                    <tr>
-                                        <th>#</th>
-                                        <th>Producto</th>
-                                        <th style="width:120px;">Cantidad</th>
-                                        <th></th>
-                                    </tr>
-                                </thead>
-                                <tbody id="tablaDetalleBody">
-                                    <tr>
-                                        <td colspan="4" class="empty-detalle">
-                                            <i class="bi bi-box-seam me-1"></i>Busque y agregue productos desde el panel derecho.
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Panel derecho: Buscador de productos -->
-                <div class="panel-merma-derecho">
-                    <div class="card-merma">
-                        <div class="card-header-merma">
-                            <i class="bi bi-search"></i> Buscar Producto
-                        </div>
-                        <div class="card-body-merma">
-                            <div class="buscador-productos mb-2">
-                                <i class="bi bi-search icon-search"></i>
-                                <input type="text" id="buscadorProducto" placeholder="Nombre o SKU del producto…" autocomplete="off">
-                            </div>
-                            <div class="lista-productos-scroll" id="listaProductos">
-                                <p class="no-productos-msg"><span class="spinner-border spinner-border-sm"></span> Cargando…</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div><!-- /mermas-layout -->
 
         </div>
     </div>

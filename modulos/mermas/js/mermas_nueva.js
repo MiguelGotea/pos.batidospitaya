@@ -2,16 +2,71 @@
    mermas_nueva.js — Formulario Nueva Merma POS
    ============================================================ */
 
-let lineasDetalle = [];   // { id_presentacion, nombre, presentacion, cantidad }
+let lineasDetalle = [];   // { id_presentacion, nombre, presentacion, cantidad, id_tipo_incidencia, tipo_nombre, tipo_cobro, observacion }
 let busquedaTimer = null;
 
 $(document).ready(function () {
     cargarTipos();
-    cargarProductos();
 
-    $('#buscadorProducto').on('input', function () {
+    $('#btnAgregarProducto').on('click', agregarProducto);
+
+    // Autocomplete de productos (replica estructura de detalle_despacho.js)
+    $('#input-busqueda-producto').on('input', function () {
         clearTimeout(busquedaTimer);
-        busquedaTimer = setTimeout(() => cargarProductos($(this).val()), 300);
+        const q = $(this).val().trim();
+
+        $(this).removeData('selected-id').removeData('selected-presentacion');
+
+        if (q.length >= 1) {
+            busquedaTimer = setTimeout(() => {
+                $.ajax({
+                    url: 'ajax/mermas_get_productos.php',
+                    data: { q: q },
+                    dataType: 'json',
+                    success: function (res) {
+                        let html = '';
+                        if (!res.success) {
+                            html = '<span class="dropdown-item text-danger">Error al cargar productos.</span>';
+                        } else if (res.productos && res.productos.length > 0) {
+                            res.productos.forEach(p => {
+                                const pres = p.presentacion ? ` <small class="text-muted">(${escH(p.presentacion)})</small>` : '';
+                                html += `<a class="dropdown-item option-producto" href="#"
+                                            data-id="${p.id}"
+                                            data-nombre="${escH(p.Nombre)}"
+                                            data-presentacion="${escH(p.presentacion || '')}">${escH(p.Nombre)}${pres}</a>`;
+                            });
+                        } else {
+                            html = '<span class="dropdown-item text-muted">No se encontraron productos</span>';
+                        }
+                        $('#dropdown-productos').html(html).show();
+                    },
+                    error: function () {
+                        $('#dropdown-productos').html('<span class="dropdown-item text-danger">Error al cargar productos.</span>').show();
+                    }
+                });
+            }, 250);
+        } else {
+            $('#dropdown-productos').hide();
+        }
+    });
+
+    $(document).on('click', '.option-producto', function (e) {
+        e.preventDefault();
+        const id = $(this).data('id');
+        const nombre = $(this).data('nombre');
+        const presentacion = $(this).data('presentacion') || '';
+        $('#input-busqueda-producto')
+            .val(nombre)
+            .data('selected-id', id)
+            .data('selected-presentacion', presentacion);
+        $('#dropdown-productos').hide();
+        $('#input-cantidad-merma').focus();
+    });
+
+    $(document).on('click', function (e) {
+        if (!$(e.target).closest('#input-busqueda-producto, #dropdown-productos').length) {
+            $('#dropdown-productos').hide();
+        }
     });
 
     $('#idTipoIncidencia').on('change', function () {
@@ -28,6 +83,7 @@ function cargarTipos() {
         res.tipos.forEach(t => {
             const cobro = t.es_cobro == 1 ? ' ⚠ Cobro' : '';
             sel.append(`<option value="${t.id}"
+                data-nombre="${escH(t.nombre)}"
                 data-categoria="${escH(t.categoria_merma)}"
                 data-descripcion="${escH(t.descripcion || '')}"
                 data-cobro="${t.es_cobro}"
@@ -54,42 +110,61 @@ function mostrarInfoTipo(opt) {
     info.html(html).show();
 }
 
-/* ---- Productos ---- */
-function cargarProductos(q) {
-    q = (q || '').trim();
-    $.get('ajax/mermas_get_productos.php', { q }, function (res) {
-        const lista = $('#listaProductos');
-        lista.empty();
-        if (!res.success) { lista.html('<p class="no-productos-msg">Error al cargar productos.</p>'); return; }
-        if (!res.productos || !res.productos.length) {
-            lista.html('<p class="no-productos-msg"><i class="bi bi-search me-1"></i>Sin resultados.</p>');
-            return;
-        }
-        res.productos.forEach(p => {
-            lista.append(`
-                <div class="producto-card-elegible">
-                    <div class="prod-info">
-                        <span class="prod-nombre">${escH(p.Nombre)}</span>
-                        ${p.presentacion ? `<span class="prod-presentacion">${escH(p.presentacion)}</span>` : ''}
-                    </div>
-                    <button class="btn-agregar-prod"
-                            onclick="agregarProducto(${p.id}, '${escHJs(p.Nombre)}', '${escHJs(p.presentacion || '')}')">
-                        <i class="bi bi-plus"></i> Agregar
-                    </button>
-                </div>`);
-        });
-    }, 'json');
-}
-
 /* ---- Agregar línea ---- */
-function agregarProducto(id, nombre, presentacion) {
-    const existe = lineasDetalle.findIndex(l => l.id_presentacion === id);
-    if (existe >= 0) {
-        $(`#qty-${id}`).focus().select();
-        Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: 'El producto ya fue agregado.', showConfirmButton: false, timer: 1800 });
+function agregarProducto() {
+    const inputProd = $('#input-busqueda-producto');
+    const id = parseInt(inputProd.data('selected-id'), 10);
+    const nombre = inputProd.val().trim();
+    const presentacion = inputProd.data('selected-presentacion') || '';
+
+    const cantidad = parseFloat($('#input-cantidad-merma').val());
+    const selTipo = $('#idTipoIncidencia');
+    const idTipo = parseInt(selTipo.val(), 10);
+    const optTipo = selTipo.find(':selected');
+    const tipoNombre = optTipo.data('nombre') || optTipo.text().trim();
+    const tipoCobro = optTipo.data('cobro') == 1;
+    const observacion = $('#observacion').val().trim();
+
+    if (!id) {
+        Swal.fire('Atención', 'Seleccione un producto del listado.', 'warning');
         return;
     }
-    lineasDetalle.push({ id_presentacion: id, nombre, presentacion, cantidad: 1 });
+    if (!cantidad || cantidad <= 0) {
+        Swal.fire('Atención', 'Coloque una cantidad válida mayor a 0.', 'warning');
+        return;
+    }
+    if (!idTipo) {
+        Swal.fire('Atención', 'Debe seleccionar un tipo de incidencia.', 'warning');
+        return;
+    }
+
+    const existe = lineasDetalle.findIndex(l =>
+        l.id_presentacion === id &&
+        l.id_tipo_incidencia === idTipo &&
+        l.observacion === observacion
+    );
+    if (existe >= 0) {
+        lineasDetalle[existe].cantidad = parseFloat((lineasDetalle[existe].cantidad + cantidad).toFixed(2));
+    } else {
+        lineasDetalle.push({
+            id_presentacion: id,
+            nombre: nombre,
+            presentacion: presentacion,
+            cantidad: cantidad,
+            id_tipo_incidencia: idTipo,
+            tipo_nombre: tipoNombre,
+            tipo_cobro: tipoCobro,
+            observacion: observacion
+        });
+    }
+
+    inputProd.val('').removeData('selected-id').removeData('selected-presentacion');
+    $('#input-cantidad-merma').val('');
+    $('#idTipoIncidencia').val('');
+    $('#infoTipo').hide();
+    $('#observacion').val('');
+    inputProd.focus();
+
     renderizarDetalle();
 }
 
@@ -98,24 +173,30 @@ function renderizarDetalle() {
     const tbody = $('#tablaDetalleBody');
     tbody.empty();
     if (!lineasDetalle.length) {
-        tbody.html('<tr><td colspan="4" class="empty-detalle"><i class="bi bi-box-seam me-1"></i>Busque y agregue productos desde el panel derecho.</td></tr>');
+        tbody.html('<tr><td colspan="6" class="empty-detalle"><i class="bi bi-box-seam me-1"></i>Busque y agregue productos arriba.</td></tr>');
         return;
     }
     lineasDetalle.forEach((l, idx) => {
+        const badgeCobro = l.tipo_cobro ? '<span class="badge-cobro">Cobro</span>' : '';
+        const obsHtml = l.observacion ? escH(l.observacion) : '<span class="text-muted">—</span>';
         tbody.append(`
-            <tr id="fila-${l.id_presentacion}">
+            <tr id="fila-${idx}">
                 <td>${idx + 1}</td>
                 <td>
                     <strong>${escH(l.nombre)}</strong>
                     ${l.presentacion ? `<small class="d-block text-muted">${escH(l.presentacion)}</small>` : ''}
                 </td>
                 <td style="width:120px;">
-                    <input type="number" id="qty-${l.id_presentacion}" class="input-tabla"
+                    <input type="number" id="qty-${idx}" class="input-tabla"
                            min="0.01" step="0.01" value="${l.cantidad}"
-                           oninput="actualizarCantidad(${l.id_presentacion}, this.value)">
+                           oninput="actualizarCantidad(${idx}, this.value)">
                 </td>
+                <td>
+                    <span>${escH(l.tipo_nombre)}</span>${badgeCobro}
+                </td>
+                <td>${obsHtml}</td>
                 <td class="text-center">
-                    <button class="btn btn-sm btn-outline-danger" onclick="eliminarLinea(${l.id_presentacion})" title="Quitar">
+                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="eliminarLinea(${idx})" title="Quitar">
                         <i class="bi bi-trash3"></i>
                     </button>
                 </td>
@@ -123,34 +204,32 @@ function renderizarDetalle() {
     });
 }
 
-function actualizarCantidad(id, val) {
-    const idx = lineasDetalle.findIndex(l => l.id_presentacion === id);
-    if (idx < 0) return;
+function actualizarCantidad(idx, val) {
+    if (idx < 0 || idx >= lineasDetalle.length) return;
     lineasDetalle[idx].cantidad = parseFloat(val) || 0;
 }
 
-function eliminarLinea(id) {
-    lineasDetalle = lineasDetalle.filter(l => l.id_presentacion !== id);
+function eliminarLinea(idx) {
+    lineasDetalle.splice(idx, 1);
     renderizarDetalle();
 }
 
 /* ---- Guardar ---- */
 function guardarMerma() {
-    const idTipo = parseInt($('#idTipoIncidencia').val(), 10);
-    const observacion = $('#observacion').val().trim();
-
-    if (!idTipo) { Swal.fire('Atención', 'Debe seleccionar un tipo de incidencia.', 'warning'); return; }
     if (!lineasDetalle.length) { Swal.fire('Atención', 'Debe agregar al menos un producto.', 'warning'); return; }
 
-    const hayInvalido = lineasDetalle.some(l => l.cantidad <= 0);
-    if (hayInvalido) { Swal.fire('Atención', 'Todas las cantidades deben ser mayores a 0.', 'warning'); return; }
+    const hayCantidadInvalida = lineasDetalle.some(l => l.cantidad <= 0);
+    if (hayCantidadInvalida) { Swal.fire('Atención', 'Todas las cantidades deben ser mayores a 0.', 'warning'); return; }
+
+    const hayTipoInvalido = lineasDetalle.some(l => !l.id_tipo_incidencia);
+    if (hayTipoInvalido) { Swal.fire('Atención', 'Todas las líneas deben tener un tipo de incidencia.', 'warning'); return; }
 
     const payload = {
-        id_tipo_incidencia: idTipo,
-        observacion,
         lineas: lineasDetalle.map(l => ({
             id_producto_presentacion: l.id_presentacion,
-            cantidad: l.cantidad
+            cantidad: l.cantidad,
+            id_tipo_incidencia: l.id_tipo_incidencia,
+            observacion: l.observacion
         }))
     };
 
@@ -187,8 +266,4 @@ function guardarMerma() {
 function escH(str) {
     if (str === null || str === undefined) return '';
     return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-function escHJs(str) {
-    if (str === null || str === undefined) return '';
-    return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"');
 }

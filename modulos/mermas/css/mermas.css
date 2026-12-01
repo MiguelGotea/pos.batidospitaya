@@ -25,6 +25,18 @@
     box-shadow: 0 1px 4px rgba(0,0,0,.06);
     overflow: hidden;
 }
+.card-merma.card-buscador {
+    overflow: visible;
+}
+.card-merma.card-buscador .card-header-merma {
+    border-radius: 10px 10px 0 0;
+}
+#dropdown-productos {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+}
 .card-merma .card-header-merma {
     background: #0E544C;
     color: #fff;

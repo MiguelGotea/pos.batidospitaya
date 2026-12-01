@@ -8,25 +8,24 @@ header('Content-Type: application/json');
 try {
     $q = trim($_GET['q'] ?? '');
 
+    $sql = "
+        SELECT pp.id, pp.Nombre, COALESCE(NULLIF(pp.presentacion, ''), pu.nombre) AS presentacion
+        FROM producto_presentacion pp
+        LEFT JOIN unidad_producto pu ON pp.id_unidad_producto = pu.id
+    ";
     $params = [];
-    $extraWhere = '';
 
     if ($q !== '') {
-        $extraWhere = "AND (pp.Nombre LIKE :q OR pp.presentacion LIKE :q)";
+        $sql .= " WHERE (pp.Nombre LIKE :q OR pp.presentacion LIKE :q)";
         $params[':q'] = '%' . $q . '%';
     }
 
-    $stmt = $conn->prepare("
-        SELECT pp.id, pp.Nombre, pp.presentacion
-        FROM producto_presentacion pp
-        INNER JOIN producto_maestro pm ON pp.id_producto_maestro = pm.id
-        WHERE pp.vigente = 1
-          AND pm.vigente = 1
-          $extraWhere
-        ORDER BY pp.Nombre
-        LIMIT 60");
-    foreach ($params as $k => $v)
+    $sql .= " ORDER BY pp.Nombre LIMIT 50";
+
+    $stmt = $conn->prepare($sql);
+    foreach ($params as $k => $v) {
         $stmt->bindValue($k, $v);
+    }
     $stmt->execute();
 
     echo json_encode(['success' => true, 'productos' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
