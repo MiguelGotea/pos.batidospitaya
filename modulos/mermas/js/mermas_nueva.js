@@ -184,7 +184,6 @@ function renderizarDetalle() {
                 <td>${idx + 1}</td>
                 <td>
                     <strong>${escH(l.nombre)}</strong>
-                    ${l.presentacion ? `<small class="d-block text-muted">${escH(l.presentacion)}</small>` : ''}
                 </td>
                 <td style="width:120px;">
                     <input type="number" id="qty-${idx}" class="input-tabla"

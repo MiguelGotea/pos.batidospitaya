@@ -40,9 +40,10 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/core/layout/pos_header.php';
                         <thead>
                             <tr>
                                 <th data-column="fecha_hora" data-type="daterange">
-                                    Fecha / Hora
+                                    Fecha
                                     <i class="bi bi-funnel filter-icon" onclick="toggleFilter(this)"></i>
                                 </th>
+                                <th>Hora</th>
                                 <th data-column="tipo_incidencia" data-type="list">
                                     Tipo de Incidencia
                                     <i class="bi bi-funnel filter-icon" onclick="toggleFilter(this)"></i>
@@ -68,7 +69,7 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/core/layout/pos_header.php';
                         </thead>
                         <tbody id="tablaMermasBody">
                             <tr>
-                                <td colspan="7" class="text-center text-muted py-4">
+                                <td colspan="8" class="text-center text-muted py-4">
                                     <div class="spinner-border spinner-border-sm me-2"></div>
                                     Cargando…
                                 </td>

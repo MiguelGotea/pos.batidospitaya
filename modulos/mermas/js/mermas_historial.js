@@ -42,7 +42,7 @@ $(document).ready(function () {
 function cargarDatos() {
     $('#tablaMermasBody').html(`
         <tr>
-            <td colspan="7" class="text-center text-muted py-4">
+            <td colspan="8" class="text-center text-muted py-4">
                 <div class="spinner-border spinner-border-sm me-2"></div> Cargando...
             </td>
         </tr>`);
@@ -64,11 +64,11 @@ function cargarDatos() {
                 renderizarPaginacion(totalRegistros);
                 actualizarIndicadoresFiltros();
             } else {
-                $('#tablaMermasBody').html(`<tr><td colspan="7" class="text-center text-danger">${escHtml(response.message || 'Error al cargar')}</td></tr>`);
+                $('#tablaMermasBody').html(`<tr><td colspan="8" class="text-center text-danger">${escHtml(response.message || 'Error al cargar')}</td></tr>`);
             }
         },
         error: function () {
-            $('#tablaMermasBody').html('<tr><td colspan="7" class="text-center text-danger">Error al cargar los datos.</td></tr>');
+            $('#tablaMermasBody').html('<tr><td colspan="8" class="text-center text-danger">Error al cargar los datos.</td></tr>');
         }
     });
 }
@@ -76,7 +76,7 @@ function cargarDatos() {
 function renderizarTabla(mermas) {
     if (!mermas || mermas.length === 0) {
         $('#tablaMermasBody').html(`
-            <tr><td colspan="7" class="text-center text-muted py-4">
+            <tr><td colspan="8" class="text-center text-muted py-4">
                 <i class="bi bi-inbox me-2"></i>No se encontraron registros.
             </td></tr>`);
         return;
@@ -89,12 +89,12 @@ function renderizarTabla(mermas) {
 
         html += `
         <tr>
-            <td style="font-size:.82rem; color:#64748b;">${formatearFechaHoraMerma(m.fecha_hora)}</td>
+            <td style="font-size:.82rem; color:#64748b; white-space:nowrap;">${formatearFechaMerma(m.fecha_hora)}</td>
+            <td style="font-size:.82rem; color:#64748b; white-space:nowrap;">${formatearHoraMerma(m.fecha_hora)}</td>
             <td><strong>${escHtml(m.tipo_incidencia)}</strong>${badgeCobro}</td>
             <td>${badgeCat}</td>
             <td>
                 <strong>${escHtml(m.producto)}</strong>
-                <small class="d-block text-muted">${escHtml(m.SKU || '')}</small>
             </td>
             <td class="text-end fw-bold" style="font-variant-numeric:tabular-nums;">${parseFloat(m.cantidad).toFixed(2)}</td>
             <td style="font-size:.82rem;">${escHtml(m.registrado_por || '-')}</td>
@@ -387,7 +387,7 @@ function verDetalle(id) {
             res.lineas.forEach((l, i) => {
                 rows += `<tr>
                     <td>${i+1}</td>
-                    <td><strong>${escHtml(l.producto)}</strong><small class="d-block text-muted">${escHtml(l.SKU||'')}</small></td>
+                    <td><strong>${escHtml(l.producto)}</strong></td>
                     <td class="text-end">${parseFloat(l.cantidad).toFixed(2)}</td>
                     <td>${escHtml(l.observacion||'—')}</td>
                 </tr>`;
@@ -408,15 +408,25 @@ function parseFechaM(str) {
     if (m) return new Date(+m[1], +m[2]-1, +m[3], m[4]?+m[4]:0, m[5]?+m[5]:0, m[6]?+m[6]:0);
     return null;
 }
-function formatearFechaHoraMerma(str) {
+function formatearFechaMerma(str) {
     const d = parseFechaM(str);
     if (!d) return str || '-';
     const dia = String(d.getDate()).padStart(2,'0');
     const mes = MESES_M[d.getMonth()];
     const anio = String(d.getFullYear()).slice(-2);
+    return `${dia}-${mes}-${anio}`;
+}
+function formatearHoraMerma(str) {
+    const d = parseFechaM(str);
+    if (!d) return '-';
     let h = d.getHours(), min = String(d.getMinutes()).padStart(2,'0');
     const ap = h >= 12 ? 'pm' : 'am'; h = h%12||12;
-    return `${dia}-${mes}-${anio} ${String(h).padStart(2,'0')}:${min}${ap}`;
+    return `${String(h).padStart(2,'0')}:${min}${ap}`;
+}
+function formatearFechaHoraMerma(str) {
+    const d = parseFechaM(str);
+    if (!d) return str || '-';
+    return `${formatearFechaMerma(str)} ${formatearHoraMerma(str)}`;
 }
 function escHtml(str) {
     if (str === null || str === undefined) return '';

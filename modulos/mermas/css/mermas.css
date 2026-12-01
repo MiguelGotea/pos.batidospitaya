@@ -37,6 +37,18 @@
     left: 0;
     right: 0;
 }
+/* Ocultar flechas de inputs number */
+#input-cantidad-merma::-webkit-outer-spin-button,
+#input-cantidad-merma::-webkit-inner-spin-button,
+.tabla-detalle-merma .input-tabla::-webkit-outer-spin-button,
+.tabla-detalle-merma .input-tabla::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+#input-cantidad-merma,
+.tabla-detalle-merma .input-tabla {
+    -moz-appearance: textfield;
+}
 .card-merma .card-header-merma {
     background: #0E544C;
     color: #fff;
