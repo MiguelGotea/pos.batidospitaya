@@ -11,7 +11,7 @@ try {
     $sql = "SELECT pp.id,
                    pp.Nombre AS nombre_presentacion,
                    COALESCE(NULLIF(pp.presentacion, ''), pu.nombre) AS presentacion,
-                   pp.costo_unitario AS costo_unitario_ref
+                   0 AS costo_unitario_ref
             FROM producto_presentacion pp
             LEFT JOIN unidad_producto pu ON pp.id_unidad_producto = pu.id";
     $params = [];
