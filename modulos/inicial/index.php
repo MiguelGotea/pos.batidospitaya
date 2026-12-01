@@ -81,25 +81,11 @@ try {
         <div class="pos-content">
             <div class="container-fluid p-3">
 
-                <!-- ====== CABECERA: Acciones ====== -->
                 <form id="formCajaInicial">
 
                     <input type="hidden" id="inputFecha" name="fecha" value="<?php echo $hoy; ?>">
                     <input type="hidden" id="inputSucursalId" name="sucursal_id"
                         value="<?php echo $sucursalId; ?>">
-
-                    <div class="ci-header-card">
-                        <div class="ci-header-field ms-auto">
-                            <div class="d-flex gap-2 flex-wrap">
-                                <button type="submit" class="ci-btn-guardar" id="btnGuardar">
-                                    <i class="bi bi-save2-fill"></i> Guardar
-                                </button>
-                                <button type="button" class="ci-btn-limpiar" id="btnLimpiar">
-                                    <i class="bi bi-arrow-counterclockwise"></i> Limpiar
-                                </button>
-                            </div>
-                        </div>
-                    </div>
 
                     <!-- Campos ocultos para totales calculados en JS -->
                     <input type="hidden" id="hidTotalNIO" value="0">
@@ -191,6 +177,16 @@ try {
                         <div class="global-amount" id="totalEfectivoGlobal">
                             C$ 0.00
                         </div>
+                    </div>
+
+                    <!-- ====== ACCIONES ====== -->
+                    <div class="d-flex justify-content-end gap-2 flex-wrap mt-3">
+                        <button type="button" class="ci-btn-limpiar" id="btnLimpiar">
+                            <i class="bi bi-arrow-counterclockwise"></i> Limpiar
+                        </button>
+                        <button type="submit" class="ci-btn-guardar" id="btnGuardar">
+                            <i class="bi bi-save2-fill"></i> Guardar
+                        </button>
                     </div>
 
                 </form><!-- /formCajaInicial -->
