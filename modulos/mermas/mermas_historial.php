@@ -133,6 +133,8 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/core/layout/pos_header.php';
                             </tbody>
                         </table>
                     </div>
+                    <!-- Evidencias fotográficas -->
+                    <div class="px-3 pb-3" id="galeriaDetalleModal"></div>
                 </div>
 
                 <div class="modal-footer border-top">

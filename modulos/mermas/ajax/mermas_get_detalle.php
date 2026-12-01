@@ -11,7 +11,7 @@ try {
 
     // Cabecera de la merma (1 registro = 1 línea, pero mostramos la agrupación por id)
     $stmtM = $conn->prepare("
-        SELECT mp.id, mp.fecha_hora, mp.cod_sucursal, mp.observacion, mp.estado,
+        SELECT mp.id, mp.fecha_hora, mp.cod_sucursal, mp.observacion, mp.estado, mp.fotos_evidencia,
                mti.nombre           AS tipo_incidencia,
                mti.categoria_merma,
                mti.es_cobro,
@@ -37,7 +37,23 @@ try {
     $stmtL->execute([':id' => $id]);
     $lineas = $stmtL->fetchAll(PDO::FETCH_ASSOC);
 
-    echo json_encode(['success' => true, 'merma' => $merma, 'lineas' => $lineas]);
+    // Fotos de evidencia desde tabla normalizada
+    $stmtF = $conn->prepare("SELECT id, foto_path, creado_en FROM mermas_fotos_evidencia WHERE id_merma = :id ORDER BY id ASC");
+    $stmtF->execute([':id' => $id]);
+    $fotos = $stmtF->fetchAll(PDO::FETCH_ASSOC);
+
+    if (empty($fotos) && !empty($merma['fotos_evidencia'])) {
+        $jsonFotos = json_decode($merma['fotos_evidencia'], true);
+        if (is_array($jsonFotos)) {
+            foreach ($jsonFotos as $ruta) {
+                if (is_string($ruta) && $ruta !== '') {
+                    $fotos[] = ['id' => 0, 'foto_path' => $ruta, 'creado_en' => $merma['fecha_hora']];
+                }
+            }
+        }
+    }
+
+    echo json_encode(['success' => true, 'merma' => $merma, 'lineas' => $lineas, 'fotos' => $fotos]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

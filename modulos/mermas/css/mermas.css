@@ -296,3 +296,46 @@
 
 /* ---- Contenedor fluido ---- */
 .pos-content-fluid { max-width: 100% !important; padding: 0.25rem 1.75rem 1.25rem 1.75rem !important; margin: 0 !important; }
+
+/* ---- Botones evidencia fotográfica ---- */
+.btn-foto-linea {
+    border-radius: 7px; padding: .28rem .65rem; font-size: .78rem; font-weight: 700;
+    display: inline-flex; align-items: center; gap: .35rem; cursor: pointer;
+    border: 1.5px solid; transition: all .15s; white-space: nowrap;
+}
+.btn-foto-linea.empty { background: #fef2f2; color: #dc2626; border-color: #fca5a5; }
+.btn-foto-linea.empty:hover { background: #fee2e2; }
+.btn-foto-linea.ok { background: #f0fdf4; color: #15803d; border-color: #86efac; }
+.btn-foto-linea.ok:hover { background: #dcfce7; }
+
+/* ---- Modal Fotos / Cámara (referencia aligeramiento) ---- */
+.merma-upload-zone { background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 10px; padding: 1rem; text-align: center; }
+.merma-upload-label { font-size: .75rem; color: #64748b; margin-top: .5rem; }
+.merma-fotos-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .75rem; margin-top: .5rem; }
+.merma-fotos-empty { text-align: center; padding: 1.75rem 1rem; color: #94a3b8; }
+.merma-fotos-empty i { font-size: 2.2rem; display: block; margin-bottom: .4rem; }
+.merma-foto-card { border: 1.5px solid #e2e8f0; border-radius: 10px; overflow: hidden; background: #fff; transition: box-shadow .2s; }
+.merma-foto-card:hover { box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+.merma-foto-card-img { width: 100%; height: 110px; object-fit: cover; display: block; cursor: zoom-in; }
+.merma-foto-card-footer { padding: .35rem .6rem; border-top: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; gap: .3rem; }
+.btn-delete-foto { background: #fef2f2; color: #dc2626; border: none; border-radius: 6px; font-size: .72rem; font-weight: 600; padding: .22rem .5rem; cursor: pointer; display: inline-flex; align-items: center; gap: .2rem; }
+.btn-delete-foto:hover { background: #fee2e2; }
+
+.btn-modern { border: none; border-radius: 10px; padding: .55rem 1.2rem; font-weight: 700; font-size: .86rem; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; transition: opacity .2s, transform .12s; }
+.btn-modern:hover { opacity: .88; transform: translateY(-1px); }
+.btn-modern-primary { background: #0E544C; color: #fff; }
+.btn-modern-secondary { background: #fff; color: #374151; border: 1.5px solid #cbd5e1; text-decoration: none; }
+
+#mermaCameraViewport { position: relative; background: #000; overflow: hidden; }
+#mermaVideo { width: 100%; display: block; max-height: 420px; object-fit: cover; }
+#mermaCamGrid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px); background-size: 33.33% 33.33%; }
+#mermaFocusRing { position: absolute; width: 60px; height: 60px; border: 2.5px solid #fff; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; transition: opacity .2s; }
+#mermaFocusRing.active { opacity: 1; animation: mFocusPulse .5s ease-out; }
+#mermaFocusRing.locked { border-color: #51B8AC; }
+@keyframes mFocusPulse { 0% { transform: translate(-50%,-50%) scale(1.5); opacity: 0; } 50% { opacity: 1; } 100% { transform: translate(-50%,-50%) scale(1); opacity: 1; } }
+#mermaFocusToast { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.65); color: #fff; padding: 4px 14px; border-radius: 20px; font-size: .78rem; pointer-events: none; opacity: 0; transition: opacity .3s; white-space: nowrap; }
+.mcam-controls { background: #111; padding: .5rem 1rem 1rem; }
+.btn-mcam-capture { width: 60px; height: 60px; border-radius: 50%; background: #fff; border: 4px solid rgba(255,255,255,.4); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; transition: transform .12s; }
+.btn-mcam-capture:hover { transform: scale(1.08); }
+.btn-mcam-torch { width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,.15); border: 1.5px solid rgba(255,255,255,.3); color: #fff; font-size: .9rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .2s; }
+.btn-mcam-torch.on { background: #f59e0b; border-color: #f59e0b; }

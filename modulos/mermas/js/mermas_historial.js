@@ -349,6 +349,7 @@ function cambiarPagina(pg) { const tp = Math.ceil(totalRegistros/registrosPorPag
 function verDetalle(id) {
     $('#infoCabeceraModal').html('<div class="col-12 text-muted"><span class="spinner-border spinner-border-sm me-1"></span>Cargando…</div>');
     $('#tablaDetalleModal').html('<tr><td colspan="4" class="text-center text-muted">Cargando…</td></tr>');
+    $('#galeriaDetalleModal').empty();
     $('#notasModal').text('');
     modalDetalle.show();
 
@@ -396,6 +397,27 @@ function verDetalle(id) {
         }
         if (m.observacion) $('#notasModal').text('Obs: ' + m.observacion);
         $('#modalDetalleLabel').html(`<i class="fas fa-box-open me-2"></i>Merma #${m.id} — ${escHtml(m.tipo_incidencia)}`);
+
+        const gal = $('#galeriaDetalleModal');
+        if (res.fotos && res.fotos.length > 0) {
+            let gHtml = `
+                <div class="mb-2 pt-2 border-top" style="font-size:.78rem; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:.05em;">
+                    <i class="bi bi-images me-1"></i>Evidencia Fotográfica (${res.fotos.length})
+                </div>
+                <div class="merma-fotos-gallery">`;
+            res.fotos.forEach((f, idx) => {
+                const src = escHtml(f.foto_path);
+                gHtml += `
+                    <div class="merma-foto-card">
+                        <img src="${src}" class="merma-foto-card-img" alt="Evidencia ${idx + 1}"
+                             onclick="Swal.fire({ imageUrl: '${src}', imageAlt: 'Evidencia ${idx + 1}', showConfirmButton: false, showCloseButton: true, width: 'auto', padding: '0.5rem' })">
+                    </div>`;
+            });
+            gHtml += '</div>';
+            gal.html(gHtml);
+        } else {
+            gal.html('<div class="text-muted small pt-2 border-top"><i class="bi bi-camera me-1"></i>Sin evidencias fotográficas.</div>');
+        }
     }, 'json').fail(() => { Swal.fire('Error', 'No se pudo cargar el detalle.', 'error'); modalDetalle.hide(); });
 }
 
