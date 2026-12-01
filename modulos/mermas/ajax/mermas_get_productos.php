@@ -16,8 +16,9 @@ try {
     $params = [];
 
     if ($q !== '') {
-        $sql .= " WHERE (pp.Nombre LIKE :q OR pp.presentacion LIKE :q)";
-        $params[':q'] = '%' . $q . '%';
+        $sql .= " WHERE (pp.Nombre LIKE :q1 OR pp.presentacion LIKE :q2)";
+        $params[':q1'] = '%' . $q . '%';
+        $params[':q2'] = '%' . $q . '%';
     }
 
     $sql .= " ORDER BY pp.Nombre LIMIT 50";
