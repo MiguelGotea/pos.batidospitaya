@@ -108,14 +108,14 @@ function renderizarTabla(datos) {
     let html = '';
     datos.forEach(function (item) {
         const totalNIO    = item.total_cordobas > 0
-            ? `<span class="badge-nio">C$ ${parseFloat(item.total_cordobas).toLocaleString('en-US',{minimumFractionDigits:2})}</span>`
-            : '<span class="text-muted small">—</span>';
+            ? `C$ ${parseFloat(item.total_cordobas).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`
+            : '—';
 
         const totalUSD    = item.total_dolares > 0
-            ? `<span class="badge-usd">$ ${parseFloat(item.total_dolares).toLocaleString('en-US',{minimumFractionDigits:2})}</span>`
-            : '<span class="text-muted small">—</span>';
+            ? `$ ${parseFloat(item.total_dolares).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`
+            : '—';
 
-        const totalGlobal = `<span class="badge-global">C$ ${parseFloat(item.total_global).toLocaleString('en-US',{minimumFractionDigits:2})}</span>`;
+        const totalGlobal = `C$ ${parseFloat(item.total_global).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`;
 
         // Columna vouchers
         let voucherCell = '';
@@ -134,17 +134,17 @@ function renderizarTabla(datos) {
             </button>`;
         }
 
-        const obs = item.observacion ? `<small class="text-muted">${item.observacion}</small>` : '<span class="text-muted small">—</span>';
+        const obs = item.observacion ? `<span style="font-size:.82rem;">${item.observacion}</span>` : '<span class="text-muted">—</span>';
 
         html += `
         <tr>
-            <td class="text-muted small">${item.fecha_formateada}</td>
-            <td class="text-muted small">${item.hora_formateada}</td>
-            <td>${totalNIO}</td>
-            <td>${totalUSD}</td>
-            <td>${totalGlobal}</td>
+            <td style="font-size:.82rem; color:#64748b; white-space:nowrap;">${item.fecha_formateada}</td>
+            <td style="font-size:.82rem; color:#64748b; white-space:nowrap;">${item.hora_formateada}</td>
+            <td class="text-end" style="font-variant-numeric:tabular-nums;">${totalNIO}</td>
+            <td class="text-end" style="font-variant-numeric:tabular-nums;">${totalUSD}</td>
+            <td class="text-end fw-bold" style="font-variant-numeric:tabular-nums;">${totalGlobal}</td>
             <td>${obs}</td>
-            <td><small class="text-muted">${item.usuario_nombre}</small></td>
+            <td style="font-size:.82rem;">${item.usuario_nombre}</td>
             <td class="text-center">${voucherCell}</td>
         </tr>`;
     });
@@ -538,6 +538,46 @@ function limpiarRegistro() {
     });
 }
 
+/* ---- Imprimir comprobante de aligeramiento ---- */
+function construirDatosTicketAligeramiento(aligeramientoId, payload) {
+    return {
+        aligeramiento_id:          aligeramientoId || null,
+        fecha:                     payload.fecha,
+        sucursal:                  window.SUCURSAL_NOMBRE || '',
+        colaborador:               window.COLABORADOR_NOMBRE || '',
+        tipo_cambio_usado:         payload.tipo_cambio_usado,
+        total_cordobas:            payload.total_cordobas,
+        total_dolares:             payload.total_dolares,
+        total_dolares_en_cordobas: payload.total_dolares_en_cordobas,
+        total_global:              payload.total_global,
+        observacion:               payload.observacion || '',
+        detalles:                  payload.detalles || [],
+        generado_en:               new Date()
+    };
+}
+
+function imprimirTicketAligeramiento(datosTicket) {
+    if (typeof window.renderizarTicketAligeramiento !== 'function') {
+        Swal.fire('Aviso', 'Módulo de impresión no disponible.', 'info');
+        return;
+    }
+    const html = window.renderizarTicketAligeramiento(datosTicket);
+    if (typeof _imprimirHtml === 'function') {
+        _imprimirHtml(html, () => {});
+    } else {
+        const iframe = document.createElement('iframe');
+        iframe.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:80mm;height:200mm;border:none;';
+        document.body.appendChild(iframe);
+        iframe.onload = () => {
+            iframe.contentWindow.print();
+            setTimeout(() => document.body.removeChild(iframe), 2000);
+        };
+        iframe.contentDocument.open();
+        iframe.contentDocument.write(html);
+        iframe.contentDocument.close();
+    }
+}
+
 /* ---- Guardar aligeramiento ---- */
 function guardarAligeramiento() {
     const totalGlobal = parseFloat($('#hidModalTotalGlobal').val()) || 0;
@@ -603,12 +643,17 @@ function guardarAligeramiento() {
         })
         .done(function (res) {
             if (res.ok) {
+                const datosTicket = construirDatosTicketAligeramiento(res.aligeramiento_id || null, payload);
+                imprimirTicketAligeramiento(datosTicket);
+
                 Swal.fire({
                     title: '¡Registrado!',
                     html:  `Aligeramiento guardado correctamente.<br><strong>Total: ${fmtNIO(totalGlobal)}</strong>`,
                     icon:  'success',
                     confirmButtonColor: '#51B8AC',
-                    confirmButtonText:  'OK'
+                    confirmButtonText:  'OK',
+                    allowOutsideClick: false,
+                    allowEscapeKey: false
                 }).then(function () {
                     if (_modalRegistro) _modalRegistro.hide();
                     // Resetear

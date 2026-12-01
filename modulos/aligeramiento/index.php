@@ -54,11 +54,7 @@ try {
             <div class="container-fluid p-3">
 
                 <!-- ====== TOP BAR ====== -->
-                <div class="alig-top-bar">
-                    <div class="alig-title">
-                        <i class="bi bi-cash-stack"></i>
-                        Historial de Aligeramientos
-                    </div>
+                <div class="d-flex justify-content-end align-items-center mb-3 flex-wrap gap-2">
                     <button class="btn-nuevo-alig" onclick="abrirModalRegistro()">
                         <i class="bi bi-plus-circle-fill"></i> Nuevo Aligeramiento
                     </button>
@@ -78,25 +74,25 @@ try {
                 </div>
 
                 <!-- ====== TABLA HISTORIAL ====== -->
-                <div class="alig-table-container">
-                    <table class="alig-table" id="tablaAlig">
+                <div class="table-responsive">
+                    <table class="table table-hover alig-table" id="tablaAlig">
                         <thead>
                             <tr>
                                 <th data-column="fecha" data-type="daterange">
-                                    Fecha <i class="bi bi-funnel-fill filter-icon" onclick="toggleFilter(this)"></i>
+                                    Fecha <i class="bi bi-funnel filter-icon" onclick="toggleFilter(this)"></i>
                                 </th>
                                 <th data-column="hora" data-type="none">Hora</th>
-                                <th data-column="total_nio" data-type="number">
-                                    Total NIO <i class="bi bi-funnel-fill filter-icon" onclick="toggleFilter(this)"></i>
+                                <th class="text-end" data-column="total_nio" data-type="number">
+                                    Total NIO <i class="bi bi-funnel filter-icon" onclick="toggleFilter(this)"></i>
                                 </th>
-                                <th data-column="total_usd" data-type="number">
-                                    Total USD <i class="bi bi-funnel-fill filter-icon" onclick="toggleFilter(this)"></i>
+                                <th class="text-end" data-column="total_usd" data-type="number">
+                                    Total USD <i class="bi bi-funnel filter-icon" onclick="toggleFilter(this)"></i>
                                 </th>
-                                <th data-column="total_global" data-type="number">
-                                    Total Global <i class="bi bi-funnel-fill filter-icon" onclick="toggleFilter(this)"></i>
+                                <th class="text-end" data-column="total_global" data-type="number">
+                                    Total Global <i class="bi bi-funnel filter-icon" onclick="toggleFilter(this)"></i>
                                 </th>
                                 <th data-column="observacion" data-type="text">
-                                    Observación <i class="bi bi-funnel-fill filter-icon" onclick="toggleFilter(this)"></i>
+                                    Observación <i class="bi bi-funnel filter-icon" onclick="toggleFilter(this)"></i>
                                 </th>
                                 <th data-column="usuario" data-type="none">Registrado por</th>
                                 <th data-column="vouchers" data-type="none" style="width:110px; text-align:center;">
@@ -107,7 +103,7 @@ try {
                         <tbody id="tablaAligBody">
                             <tr>
                                 <td colspan="8" class="text-center py-4 text-muted">
-                                    <i class="fas fa-spinner fa-spin me-2"></i>Cargando registros...
+                                    <div class="spinner-border spinner-border-sm me-2"></div>Cargando…
                                 </td>
                             </tr>
                         </tbody>
@@ -115,17 +111,17 @@ try {
                 </div>
 
                 <!-- ====== PAGINACIÓN ====== -->
-                <div class="d-flex justify-content-between align-items-center mt-3">
+                <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
                     <div class="d-flex align-items-center gap-2">
-                        <label class="mb-0">Mostrar:</label>
+                        <label class="mb-0" style="font-size:.85rem;">Mostrar:</label>
                         <select class="form-select form-select-sm" id="registrosPorPagina" style="width:auto;" onchange="cambiarRegistrosPorPagina()">
                             <option value="25" selected>25</option>
                             <option value="50">50</option>
                             <option value="100">100</option>
                         </select>
-                        <span class="mb-0">registros</span>
+                        <span style="font-size:.85rem;">registros</span>
                     </div>
-                    <div id="paginacion"></div>
+                    <div id="paginacion" class="paginacion-container"></div>
                 </div>
 
             </div><!-- /container-fluid -->
@@ -146,13 +142,6 @@ try {
                         </div>
                         <div>
                             <h5 class="modal-title fw-bold mb-0">Nuevo Aligeramiento</h5>
-                            <div class="small opacity-75 mt-1">
-                                <i class="bi bi-geo-alt-fill me-1"></i><?php echo htmlspecialchars($sucursalNombre); ?>
-                                &nbsp;·&nbsp;
-                                <i class="bi bi-person me-1"></i><?php echo htmlspecialchars($colaboradorNombre); ?>
-                                &nbsp;·&nbsp;
-                                <i class="bi bi-calendar3 me-1"></i><?php echo formatoFecha(date('Y-m-d')); ?>
-                            </div>
                         </div>
                     </div>
                     <div class="d-flex align-items-center gap-2 ms-auto">
@@ -382,13 +371,17 @@ try {
 
     <!-- Variables globales PHP → JS -->
     <script>
-        window.TIPO_CAMBIO  = <?php echo json_encode($tipoCambio); ?>;
-        window.SUCURSAL_ID  = <?php echo json_encode($sucursalId); ?>;
+        window.TIPO_CAMBIO        = <?php echo json_encode($tipoCambio); ?>;
+        window.SUCURSAL_ID        = <?php echo json_encode($sucursalId); ?>;
+        window.SUCURSAL_NOMBRE    = <?php echo json_encode($sucursalNombre); ?>;
+        window.COLABORADOR_NOMBRE = <?php echo json_encode($colaboradorNombre); ?>;
     </script>
 
     <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/modulos/pos/js/pos_impresion_termica.js?v=<?php echo time(); ?>"></script>
+    <script src="js/aligeramiento_impresion.js?v=<?php echo time(); ?>"></script>
     <script src="js/aligeramiento.js?v=<?php echo time(); ?>"></script>
 </body>
 
