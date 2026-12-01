@@ -100,7 +100,10 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/core/layout/pos_header.php';
             </div>
 
             <!-- Botón Guardar Merma abajo del formulario -->
-            <div class="d-flex justify-content-end mt-3">
+            <div class="d-flex justify-content-end align-items-center gap-2 mt-3">
+                <button type="button" class="btn-guia-merma" onclick="abrirGuiaMermas()">
+                    <i class="bi bi-journal-text"></i> Guía de Mermas
+                </button>
                 <button id="btnGuardar" class="btn-guardar-merma" onclick="guardarMerma()">
                     <i class="bi bi-floppy me-1"></i>Guardar Merma
                 </button>
@@ -108,6 +111,8 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/core/layout/pos_header.php';
 
         </div>
     </div>
+
+    <?php include __DIR__ . '/includes/modal_guia_mermas.php'; ?>
 
     <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

@@ -182,6 +182,13 @@
     text-decoration: none; transition: background .15s, border-color .15s;
 }
 .btn-cancelar-merma:hover { background: #e2e8f0; color: #1e293b; border-color: #94a3b8; }
+.btn-guia-merma {
+    background: #fff; color: #0E544C; border: 1.5px solid #0E544C;
+    border-radius: 8px; padding: .38rem .95rem; font-weight: 600; font-size: .84rem;
+    display: inline-flex; align-items: center; gap: .4rem;
+    cursor: pointer; transition: background .15s, color .15s;
+}
+.btn-guia-merma:hover { background: #E6F4F1; color: #0E544C; }
 .btn-merma-nueva {
     background: #51B8AC;
     color: #fff;
