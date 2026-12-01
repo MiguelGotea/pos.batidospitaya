@@ -28,9 +28,6 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/core/layout/pos_header.php';
 
             <!-- Caja 1: Buscar y Agregar Producto -->
             <div class="card-merma card-buscador mb-3">
-                <div class="card-header-merma">
-                    <i class="bi bi-search"></i> Buscar y Agregar Producto
-                </div>
                 <div class="card-body-merma">
                     <form class="form-cabecera" onsubmit="return false;">
                         <div class="row g-2 align-items-end">
