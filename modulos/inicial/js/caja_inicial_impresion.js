@@ -97,12 +97,12 @@ ${sep2()}`;
 
         /* ── Conteo por denominación: Córdobas (izq) y Dólares (der) ── */
         let tablaNIO = `
-<div style="font-size:7pt;font-weight:bold;text-align:center;border-bottom:1px solid #000;padding-bottom:0.5mm;margin-bottom:1mm;">CÓRDOBAS (NIO)</div>
-<table style="width:100%;font-size:6.3pt;line-height:1.2;border-collapse:collapse;font-variant-numeric:tabular-nums;">
+<div style="font-size:6.8pt;font-weight:bold;text-align:center;border-bottom:1px solid #000;padding-bottom:0.5mm;margin-bottom:1mm;">CÓRDOBAS (NIO)</div>
+<table style="width:100%;font-size:6pt;line-height:1.18;border-collapse:collapse;font-variant-numeric:tabular-nums;">
   <tr>
-    <th style="text-align:left;border-bottom:1px solid #000;padding:0.4mm 0;">Den.</th>
-    <th style="text-align:center;border-bottom:1px solid #000;padding:0.4mm 0;">Cant</th>
-    <th style="text-align:right;border-bottom:1px solid #000;padding:0.4mm 0;">Total</th>
+    <th style="text-align:left;border-bottom:1px solid #000;padding:0.35mm 0;">Den.</th>
+    <th style="text-align:center;border-bottom:1px solid #000;padding:0.35mm 0;">Cant</th>
+    <th style="text-align:right;border-bottom:1px solid #000;padding:0.35mm 0;">Total</th>
   </tr>`;
         nioRows.forEach(r => {
             const denom = parseFloat(r.denominacion);
@@ -120,12 +120,12 @@ ${sep2()}`;
 </tr></table>`;
 
         let tablaUSD = `
-<div style="font-size:7pt;font-weight:bold;text-align:center;border-bottom:1px solid #000;padding-bottom:0.5mm;margin-bottom:1mm;">DÓLARES (USD)</div>
-<table style="width:100%;font-size:6.3pt;line-height:1.2;border-collapse:collapse;font-variant-numeric:tabular-nums;">
+<div style="font-size:6.8pt;font-weight:bold;text-align:center;border-bottom:1px solid #000;padding-bottom:0.5mm;margin-bottom:1mm;">DÓLARES (USD)</div>
+<table style="width:100%;font-size:6pt;line-height:1.18;border-collapse:collapse;font-variant-numeric:tabular-nums;">
   <tr>
-    <th style="text-align:left;border-bottom:1px solid #000;padding:0.4mm 0;">Den.</th>
-    <th style="text-align:center;border-bottom:1px solid #000;padding:0.4mm 0;">Cant</th>
-    <th style="text-align:right;border-bottom:1px solid #000;padding:0.4mm 0;">Total</th>
+    <th style="text-align:left;border-bottom:1px solid #000;padding:0.35mm 0;">Den.</th>
+    <th style="text-align:center;border-bottom:1px solid #000;padding:0.35mm 0;">Cant</th>
+    <th style="text-align:right;border-bottom:1px solid #000;padding:0.35mm 0;">Total</th>
   </tr>`;
         usdRows.forEach(r => {
             const denom = parseFloat(r.denominacion).toFixed(2).replace('.00', '');
@@ -146,9 +146,9 @@ ${sep2()}`;
 </tr></table>`;
 
         body += `
-<div style="display:flex;gap:2.5mm;align-items:flex-start;width:100%;">
+<div style="display:flex;gap:1.5mm;align-items:flex-start;width:100%;max-width:70mm;box-sizing:border-box;">
   <div style="flex:1;min-width:0;">${tablaNIO}</div>
-  <div style="flex:1;min-width:0;border-left:1px dashed #000;padding-left:2mm;">${tablaUSD}</div>
+  <div style="flex:1;min-width:0;border-left:1px dashed #000;padding-left:1.5mm;">${tablaUSD}</div>
 </div>`;
 
         /* ── Total global ── */
