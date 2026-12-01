@@ -50,43 +50,40 @@ function renderizarGuiaMermas(tipos) {
         return;
     }
 
-    const grupos = {};
+    let rows = '';
     tipos.forEach(t => {
-        const cat = t.categoria_merma || 'Otras';
-        if (!grupos[cat]) grupos[cat] = [];
-        grupos[cat].push(t);
+        const cobroBadge = t.es_cobro == 1
+            ? '<span class="badge-cobro ms-0"><i class="bi bi-exclamation-triangle-fill me-1"></i>Sí</span>'
+            : '<span class="badge bg-light text-secondary border" style="font-size:.72rem; border-radius:20px;">No</span>';
+        const aprobBadge = t.necesita_aprobacion == 1
+            ? '<span class="badge-merma administrativa" style="font-size:.72rem;">Requiere</span>'
+            : '<span class="badge-merma calidad" style="font-size:.72rem;">Directo</span>';
+
+        rows += `<tr>
+            <td style="white-space:nowrap;">${badgeCategoriaGuia(t.categoria_merma)}</td>
+            <td class="fw-bold text-dark" style="white-space:nowrap;">${escGuia(t.nombre)}</td>
+            <td class="text-muted" style="font-size:.82rem;">${escGuia(t.descripcion || 'Sin descripción.')}</td>
+            <td class="text-center" style="white-space:nowrap;">${cobroBadge}</td>
+            <td class="text-center" style="white-space:nowrap;">${aprobBadge}</td>
+        </tr>`;
     });
 
-    let html = '';
-    Object.keys(grupos).forEach(cat => {
-        html += `<div class="mb-3">
-            <div class="d-flex align-items-center gap-2 mb-2 pb-1 border-bottom">
-                ${badgeCategoriaGuia(cat)}
-                <small class="text-muted">(${grupos[cat].length} ${grupos[cat].length === 1 ? 'tipo' : 'tipos'})</small>
-            </div>
-            <div class="row g-2">`;
-
-        grupos[cat].forEach(t => {
-            const cobroBadge = t.es_cobro == 1
-                ? '<span class="badge-cobro ms-0"><i class="bi bi-exclamation-triangle-fill me-1"></i>Aplica cobro</span>'
-                : '<span class="badge bg-light text-secondary border" style="font-size:.68rem; border-radius:20px;">Sin cobro</span>';
-            const aprobBadge = t.necesita_aprobacion == 1
-                ? '<span class="badge-merma administrativa" style="font-size:.68rem;">Requiere aprobación</span>'
-                : '<span class="badge-merma calidad" style="font-size:.68rem;">Registro directo</span>';
-
-            html += `<div class="col-md-6">
-                <div class="p-2 border rounded-3 h-100 bg-white">
-                    <div class="fw-bold text-dark mb-1" style="font-size:.9rem;">${escGuia(t.nombre)}</div>
-                    <p class="text-muted mb-2" style="font-size:.8rem; line-height:1.35;">${escGuia(t.descripcion || 'Sin descripción.')}</p>
-                    <div class="d-flex flex-wrap gap-1">${cobroBadge}${aprobBadge}</div>
-                </div>
-            </div>`;
-        });
-
-        html += `</div></div>`;
-    });
-
-    body.html(html);
+    body.html(`
+        <div class="table-responsive">
+            <table class="table table-hover table-sm align-middle mb-0 tabla-modal-detalle">
+                <thead>
+                    <tr>
+                        <th>Categoría</th>
+                        <th>Tipo de Incidencia</th>
+                        <th>Descripción / Cuándo aplica</th>
+                        <th class="text-center">Cobro</th>
+                        <th class="text-center">Aprobación</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+            </table>
+        </div>
+    `);
 }
 
 function abrirGuiaMermas() {
