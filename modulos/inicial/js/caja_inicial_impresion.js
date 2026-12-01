@@ -14,7 +14,8 @@
 
     /* ── Helpers ──────────────────────────────────────────────── */
     const fmtNIO = n => 'C$ ' + parseFloat(n || 0).toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const fmtUSD = n => '$ ' + parseFloat(n || 0).toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtNum = n => parseFloat(n || 0).toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtInt = n => Math.round(parseFloat(n || 0)).toLocaleString('es-NI', { maximumFractionDigits: 0 });
 
     const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
@@ -83,13 +84,11 @@
         /* ── Cabecera ── */
         body += `
 <div style="text-align:center;margin-bottom:2px;">
-  <img src="/assets/img/logo_pitaya.png" style="max-width:40mm;display:block;margin:0 auto 2px;" alt="Pitaya">
   <div style="font-size:10pt;font-weight:bold;letter-spacing:0.4mm;">CAJA INICIAL</div>
   <div style="font-size:8pt;">${d.sucursal || ''}</div>
 </div>
 ${sep2()}
 <table style="width:100%;font-size:7.5pt;border-collapse:collapse;line-height:1.25;">
-  ${d.caja_inicial_id ? `<tr><td><b>Registro</b></td><td style="text-align:right;">#${d.caja_inicial_id}</td></tr>` : ''}
   <tr><td><b>Fecha</b></td><td style="text-align:right;">${fmtFecha(d.fecha)}</td></tr>
   <tr><td><b>Cajero</b></td><td style="text-align:right;">${d.cajero || ''}</td></tr>
   <tr><td><b>Tipo de Cambio</b></td><td style="text-align:right;">C$ ${tc.toFixed(2)}</td></tr>
@@ -112,12 +111,12 @@ ${sep2()}`;
             tablaNIO += `<tr>
   <td style="padding:0.35mm 0;white-space:nowrap;">${denomStr}</td>
   <td style="text-align:center;padding:0.35mm 0;">${cant}</td>
-  <td style="text-align:right;padding:0.35mm 0;white-space:nowrap;">${fmtNIO(r.total)}</td>
+  <td style="text-align:right;padding:0.35mm 0;white-space:nowrap;">${fmtInt(r.total)}</td>
 </tr>`;
         });
         tablaNIO += `<tr style="border-top:1px solid #000;font-weight:bold;">
   <td colspan="2" style="padding-top:0.6mm;">Total NIO</td>
-  <td style="text-align:right;padding-top:0.6mm;white-space:nowrap;">${fmtNIO(totalNIO)}</td>
+  <td style="text-align:right;padding-top:0.6mm;white-space:nowrap;">${fmtNum(totalNIO)}</td>
 </tr></table>`;
 
         let tablaUSD = `
@@ -132,18 +131,18 @@ ${sep2()}`;
             const denom = parseFloat(r.denominacion).toFixed(2).replace('.00', '');
             const cant = parseInt(r.cantidad, 10) || 0;
             tablaUSD += `<tr>
-  <td style="padding:0.35mm 0;white-space:nowrap;">$${denom}</td>
+  <td style="padding:0.35mm 0;white-space:nowrap;">${denom}</td>
   <td style="text-align:center;padding:0.35mm 0;">${cant}</td>
-  <td style="text-align:right;padding:0.35mm 0;white-space:nowrap;">${fmtUSD(r.total)}</td>
+  <td style="text-align:right;padding:0.35mm 0;white-space:nowrap;">${fmtInt(r.total)}</td>
 </tr>`;
         });
         tablaUSD += `<tr style="border-top:1px solid #000;font-weight:bold;">
   <td colspan="2" style="padding-top:0.6mm;">Total USD</td>
-  <td style="text-align:right;padding-top:0.6mm;white-space:nowrap;">${fmtUSD(totalUSD)}</td>
+  <td style="text-align:right;padding-top:0.6mm;white-space:nowrap;">${fmtNum(totalUSD)}</td>
 </tr>
 <tr style="font-weight:bold;">
   <td colspan="2" style="padding-top:0.4mm;">En C$</td>
-  <td style="text-align:right;padding-top:0.4mm;white-space:nowrap;">${fmtNIO(totalUSDenNIO)}</td>
+  <td style="text-align:right;padding-top:0.4mm;white-space:nowrap;">${fmtNum(totalUSDenNIO)}</td>
 </tr></table>`;
 
         body += `
