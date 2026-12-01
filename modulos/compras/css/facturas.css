@@ -82,6 +82,56 @@
     -moz-appearance: textfield;
 }
 
+/* ---- Botón y Modal Evidencia Fotográfica (referencia aligeramiento) ---- */
+.voucher-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    border-radius: 8px;
+    padding: .38rem .95rem;
+    font-size: .84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .15s, transform .12s;
+}
+.voucher-btn:hover { opacity: .88; transform: translateY(-1px); }
+.voucher-btn-empty { background: #fef2f2; color: #b91c1c; border: 1.5px dashed #fca5a5; }
+.voucher-btn-ok    { background: #dcfce7; color: #15803d; border: 1.5px solid #86efac; }
+
+.voucher-upload-zone { background: #f8fafc; border: 2px dashed #e2e8f0; border-radius: 10px; padding: 1rem; text-align: center; }
+.upload-label { font-size: .75rem; color: #94a3b8; margin-top: .5rem; }
+.vouchers-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .75rem; margin-top: .5rem; }
+.vouchers-empty { text-align: center; padding: 2rem 1rem; color: #94a3b8; }
+.vouchers-empty i { font-size: 2.5rem; display: block; margin-bottom: .5rem; }
+
+.voucher-card { border: 1.5px solid #e2e8f0; border-radius: 10px; overflow: hidden; background: #fff; transition: box-shadow .2s; }
+.voucher-card:hover { box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+.voucher-card-img { width: 100%; height: 120px; object-fit: cover; display: block; cursor: zoom-in; }
+.voucher-card-footer { padding: .35rem .6rem; border-top: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; gap: .3rem; }
+.btn-delete-voucher { background: #fef2f2; color: #dc2626; border: none; border-radius: 6px; font-size: .72rem; font-weight: 600; padding: .25rem .55rem; cursor: pointer; display: inline-flex; align-items: center; gap: .2rem; transition: background .15s; }
+.btn-delete-voucher:hover { background: #fee2e2; }
+
+.btn-modern { border: none; border-radius: 10px; padding: .55rem 1.3rem; font-weight: 700; font-size: .88rem; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; transition: opacity .2s, transform .12s; }
+.btn-modern:hover { opacity: .85; transform: translateY(-1px); }
+.btn-modern-primary { background: #0E544C; color: #fff; }
+.btn-modern-secondary { background: #f1f5f9; color: #374151; border: 1.5px solid #e2e8f0; display: inline-flex; align-items: center; gap: .4rem; text-decoration: none; }
+
+/* Cámara factura */
+#facturaCameraViewport { position: relative; background: #000; overflow: hidden; }
+#facturaVideo { width: 100%; display: block; max-height: 420px; object-fit: cover; }
+#facturaCamGrid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px); background-size: 33.33% 33.33%; }
+#facturaFocusRing { position: absolute; width: 60px; height: 60px; border: 2.5px solid #fff; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; transition: opacity .2s; }
+#facturaFocusRing.active { opacity: 1; animation: focusPulse .5s ease-out; }
+#facturaFocusRing.locked { border-color: #51B8AC; }
+@keyframes focusPulse { 0% { transform: translate(-50%,-50%) scale(1.5); opacity: 0; } 50% { opacity: 1; } 100% { transform: translate(-50%,-50%) scale(1); opacity: 1; } }
+#facturaFocusToast { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.65); color: #fff; padding: 4px 14px; border-radius: 20px; font-size: .78rem; pointer-events: none; opacity: 0; transition: opacity .3s; white-space: nowrap; }
+
+.vcam-controls { background: #111; padding: .5rem 1rem 1rem; }
+.btn-vcam-capture { width: 60px; height: 60px; border-radius: 50%; background: #fff; border: 4px solid rgba(255,255,255,.4); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; transition: transform .12s; }
+.btn-vcam-capture:hover { transform: scale(1.08); }
+.btn-vcam-torch { width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,.15); border: 1.5px solid rgba(255,255,255,.3); color: #fff; font-size: .9rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .2s; }
+.btn-vcam-torch.on { background: #f59e0b; border-color: #f59e0b; }
+
 .card-factura .card-header-factura {
     background: #0E544C;
     color: #fff;

@@ -143,13 +143,104 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/core/layout/pos_header.php';
                 </div>
             </div>
 
-            <!-- Botón Guardar Factura abajo del formulario -->
-            <div class="d-flex justify-content-end mt-3">
+            <!-- Botón Foto Evidencia + Guardar Factura abajo del formulario -->
+            <div class="d-flex justify-content-end align-items-center gap-2 mt-3 flex-wrap">
+                <button type="button" id="btnFotosEvidencia" class="voucher-btn voucher-btn-empty" onclick="abrirModalFotoFactura()">
+                    <i class="bi bi-camera"></i>
+                    <span id="btnFotosEvidenciaTexto">Foto de Factura (Obligatorio)</span>
+                    <span class="badge bg-secondary ms-1" id="badgeFotosCount">0</span>
+                </button>
                 <button id="btnGuardar" class="btn-guardar-factura" onclick="guardarFactura()">
                     <i class="bi bi-floppy me-1"></i>Guardar Factura
                 </button>
             </div>
 
+        </div>
+    </div>
+
+    <!-- Modal: Foto de Evidencia de Factura -->
+    <div class="modal fade" id="modalFotoFactura" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow-lg" style="border-radius:16px; overflow:hidden;">
+
+                <div class="modal-header border-0 py-3 px-4" style="background:#0E544C; color:#fff;">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-white bg-opacity-25 rounded-circle p-2 me-3 d-flex align-items-center justify-content-center" style="width:40px;height:40px;">
+                            <i class="fas fa-camera fs-4"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title fw-bold mb-0">Evidencia de Factura</h5>
+                            <div class="small mb-0 opacity-75 mt-1">Adjunta al menos 1 foto del documento físico</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body p-4 bg-light">
+                    <div class="voucher-upload-zone mb-3">
+                        <div class="d-flex align-items-center justify-content-center gap-3 flex-wrap">
+                            <button type="button" class="btn-modern btn-modern-primary" onclick="abrirCamaraFactura()">
+                                <i class="fas fa-camera me-2"></i> Tomar Foto
+                            </button>
+                            <label class="btn-modern btn-modern-secondary mb-0" style="cursor:pointer;">
+                                <i class="fas fa-upload me-2"></i> Subir Archivo
+                                <input type="file" id="inputFotoFacturaFile" accept="image/*" multiple style="display:none;" onchange="procesarArchivoFotoFactura(this)">
+                            </label>
+                        </div>
+                        <div class="upload-label">JPG, PNG o WEBP · Obligatorio al menos 1 foto (máx. 10 MB c/u)</div>
+                    </div>
+
+                    <div class="mb-1" style="font-size:.78rem; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:.06em;">
+                        <i class="bi bi-images me-1"></i>Fotos Adjuntas
+                    </div>
+                    <div id="fotosFacturaGallery"></div>
+                </div>
+
+                <div class="modal-footer border-0 px-4 py-3 bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Listo</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Cámara -->
+    <div class="modal fade" id="modalCamaraFactura" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius:20px !important; overflow:hidden;">
+
+                <div class="modal-header bg-dark text-white border-0 py-2 px-3">
+                    <h6 class="modal-title mb-0"><i class="fas fa-camera me-2"></i>Capturar Factura</h6>
+                    <div class="d-flex align-items-center gap-2">
+                        <span id="fcamFocusStatus" class="badge bg-secondary" style="font-size:.65rem;">AUTO</span>
+                        <button type="button" class="btn-close btn-close-white" onclick="cerrarCamaraFactura()"></button>
+                    </div>
+                </div>
+
+                <div id="facturaCameraViewport" style="min-height:320px;">
+                    <video id="facturaVideo" autoplay playsinline muted></video>
+                    <div id="facturaCamGrid"></div>
+                    <div id="facturaFocusRing"></div>
+                    <div id="facturaFocusToast">Toca para enfocar</div>
+                    <canvas id="facturaCanvas" style="display:none;"></canvas>
+                </div>
+
+                <div class="vcam-controls">
+                    <div class="d-flex align-items-center justify-content-between mt-3">
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 text-white border-secondary" onclick="cerrarCamaraFactura()">
+                            <i class="fas fa-times me-1"></i>Cancelar
+                        </button>
+                        <button type="button" class="btn-vcam-capture" onclick="capturarFotoFactura()" title="Tomar foto">
+                            <i class="fas fa-circle" style="color:#e74c3c;"></i>
+                        </button>
+                        <button type="button" id="btnFcamTorch" class="btn-vcam-torch" onclick="toggleLinternaFactura()" title="Linterna" style="display:none;">
+                            <i class="fas fa-bolt"></i>
+                        </button>
+                        <div id="btnFcamTorchPlaceholder" style="width:42px;"></div>
+                    </div>
+                </div>
+
+            </div>
         </div>
     </div>
 

@@ -3,7 +3,15 @@
    ============================================================ */
 
 let lineasDetalle = [];   // { id_presentacion, nombre, presentacion, cantidad, costo_con_iva }
+let fotosEvidencia = [];  // { file, previewUrl }
 let busquedaTimer = null;
+
+let _modalFotoFactura = null;
+let _modalCamaraFactura = null;
+let _fcamStream = null;
+let _fcamTrack = null;
+let _fcamTorchOn = false;
+let _fcamToastTimer = null;
 
 $(document).ready(function () {
     // Fecha de hoy por defecto
@@ -215,6 +223,223 @@ function actualizarTotal() {
     $('#totalFactura').text('C$ ' + total.toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 }
 
+/* ---- Fotos de evidencia ---- */
+function abrirModalFotoFactura() {
+    if (!_modalFotoFactura) {
+        _modalFotoFactura = new bootstrap.Modal(document.getElementById('modalFotoFactura'));
+    }
+    renderFotosEvidencia();
+    _modalFotoFactura.show();
+}
+
+function procesarArchivoFotoFactura(input) {
+    if (!input.files || !input.files.length) return;
+    Array.from(input.files).forEach(file => agregarFotoEvidencia(file));
+    input.value = '';
+}
+
+function agregarFotoEvidencia(file) {
+    if (!file || !file.type.startsWith('image/')) {
+        Swal.fire('Archivo inválido', 'Solo se permiten imágenes (JPG, PNG, WEBP).', 'warning');
+        return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+        Swal.fire('Archivo muy grande', 'Cada foto debe pesar máximo 10 MB.', 'warning');
+        return;
+    }
+    const previewUrl = URL.createObjectURL(file);
+    fotosEvidencia.push({ file, previewUrl });
+    renderFotosEvidencia();
+    actualizarBotonFotos();
+}
+
+function eliminarFotoEvidencia(idx) {
+    if (idx < 0 || idx >= fotosEvidencia.length) return;
+    URL.revokeObjectURL(fotosEvidencia[idx].previewUrl);
+    fotosEvidencia.splice(idx, 1);
+    renderFotosEvidencia();
+    actualizarBotonFotos();
+}
+
+function actualizarBotonFotos() {
+    const count = fotosEvidencia.length;
+    const btn = $('#btnFotosEvidencia');
+    const badge = $('#badgeFotosCount');
+    const txt = $('#btnFotosEvidenciaTexto');
+    badge.text(count);
+    if (count > 0) {
+        btn.removeClass('voucher-btn-empty').addClass('voucher-btn-ok');
+        badge.removeClass('bg-secondary').addClass('bg-success');
+        txt.text('Foto de Factura');
+    } else {
+        btn.removeClass('voucher-btn-ok').addClass('voucher-btn-empty');
+        badge.removeClass('bg-success').addClass('bg-secondary');
+        txt.text('Foto de Factura (Obligatorio)');
+    }
+}
+
+function renderFotosEvidencia() {
+    const gallery = $('#fotosFacturaGallery');
+    if (fotosEvidencia.length === 0) {
+        gallery.html(`
+            <div class="vouchers-empty">
+                <i class="bi bi-camera"></i>
+                <div>Aún no has adjuntado fotos de la factura.</div>
+            </div>`);
+        return;
+    }
+
+    let html = '<div class="vouchers-gallery">';
+    fotosEvidencia.forEach((f, idx) => {
+        html += `
+            <div class="voucher-card">
+                <img src="${f.previewUrl}" class="voucher-card-img" alt="Evidencia ${idx + 1}"
+                     onclick="window.open('${f.previewUrl}', '_blank')">
+                <div class="voucher-card-footer">
+                    <span class="small text-muted text-truncate">Foto ${idx + 1}</span>
+                    <button type="button" class="btn-delete-voucher" onclick="eliminarFotoEvidencia(${idx})">
+                        <i class="bi bi-trash3"></i> Quitar
+                    </button>
+                </div>
+            </div>`;
+    });
+    html += '</div>';
+    gallery.html(html);
+}
+
+/* ---- Cámara (referencia aligeramiento) ---- */
+function abrirCamaraFactura() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        Swal.fire('Cámara', 'Tu navegador no soporta acceso directo a cámara. Usa "Subir Archivo".', 'info');
+        return;
+    }
+    if (!_modalCamaraFactura) {
+        _modalCamaraFactura = new bootstrap.Modal(document.getElementById('modalCamaraFactura'));
+    }
+
+    navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 }, focusMode: { ideal: 'continuous' } }
+    }).then(function (s) {
+        _fcamStream = s;
+        _fcamTrack  = s.getVideoTracks()[0];
+        document.getElementById('facturaVideo').srcObject = _fcamStream;
+        _modalCamaraFactura.show();
+
+        document.getElementById('facturaVideo').onloadedmetadata = function () { inicializarCamaraFactura(); };
+        document.getElementById('facturaCameraViewport').addEventListener('click', enfocarFactura);
+    }).catch(function () {
+        Swal.fire('Cámara', 'No se pudo acceder a la cámara. Verifica los permisos del navegador.', 'error');
+    });
+}
+
+function inicializarCamaraFactura() {
+    if (!_fcamTrack) return;
+    const caps = _fcamTrack.getCapabilities ? _fcamTrack.getCapabilities() : {};
+    if (caps.torch) {
+        document.getElementById('btnFcamTorch').style.display = 'flex';
+        document.getElementById('btnFcamTorchPlaceholder').style.display = 'none';
+    }
+    if (caps.focusMode && caps.focusMode.includes('continuous')) {
+        _fcamTrack.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(function(){});
+        document.getElementById('fcamFocusStatus').textContent = 'CONTINUO';
+        document.getElementById('fcamFocusStatus').className   = 'badge bg-success';
+    }
+    mostrarFocusToastFactura('Toca la pantalla para enfocar', 2000);
+}
+
+function enfocarFactura(e) {
+    const viewport = document.getElementById('facturaCameraViewport');
+    const ring     = document.getElementById('facturaFocusRing');
+    const rect     = viewport.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    ring.style.left = x + 'px'; ring.style.top = y + 'px';
+    ring.classList.remove('active', 'locked');
+    void ring.offsetWidth;
+    ring.classList.add('active');
+
+    document.getElementById('fcamFocusStatus').textContent = 'ENFOCANDO...';
+    document.getElementById('fcamFocusStatus').className   = 'badge bg-warning text-dark';
+
+    if (_fcamTrack) {
+        const xR = x / rect.width;
+        const yR = y / rect.height;
+        _fcamTrack.applyConstraints({ advanced: [{ pointsOfInterest: [{ x: xR, y: yR }], focusMode: 'single-shot' }] })
+            .then(function () {
+                ring.classList.add('locked');
+                document.getElementById('fcamFocusStatus').textContent = 'ENFOCADO';
+                document.getElementById('fcamFocusStatus').className   = 'badge bg-success';
+                mostrarFocusToastFactura('✓ Enfocado', 1500);
+                setTimeout(function () {
+                    if (_fcamTrack) _fcamTrack.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(function(){});
+                    document.getElementById('fcamFocusStatus').textContent = 'CONTINUO';
+                }, 2000);
+            }).catch(function () {
+                ring.classList.add('locked');
+                mostrarFocusToastFactura('Enfoque ajustado', 1200);
+                document.getElementById('fcamFocusStatus').textContent = 'AUTO';
+                document.getElementById('fcamFocusStatus').className   = 'badge bg-secondary';
+            });
+    }
+    setTimeout(function () { ring.classList.remove('active', 'locked'); }, 2500);
+}
+
+function mostrarFocusToastFactura(msg, dur) {
+    const toast = document.getElementById('facturaFocusToast');
+    if (_fcamToastTimer) clearTimeout(_fcamToastTimer);
+    toast.textContent = msg; toast.style.opacity = '1';
+    _fcamToastTimer = setTimeout(function () { toast.style.opacity = '0'; }, dur || 1500);
+}
+
+function toggleLinternaFactura() {
+    if (!_fcamTrack) return;
+    _fcamTorchOn = !_fcamTorchOn;
+    _fcamTrack.applyConstraints({ advanced: [{ torch: _fcamTorchOn }] })
+        .then(function () { document.getElementById('btnFcamTorch').classList.toggle('on', _fcamTorchOn); })
+        .catch(function () { _fcamTorchOn = false; Swal.fire('Linterna', 'Este dispositivo no soporta linterna.', 'info'); });
+}
+
+function cerrarCamaraFactura() {
+    if (_fcamTorchOn && _fcamTrack) {
+        _fcamTrack.applyConstraints({ advanced: [{ torch: false }] }).catch(function(){});
+        _fcamTorchOn = false;
+    }
+    if (_fcamStream) {
+        _fcamStream.getTracks().forEach(t => t.stop());
+        _fcamStream = null; _fcamTrack = null;
+    }
+    const vp = document.getElementById('facturaCameraViewport');
+    if (vp) { const vp2 = vp.cloneNode(true); vp.parentNode.replaceChild(vp2, vp); }
+    if (_modalCamaraFactura) _modalCamaraFactura.hide();
+
+    const torch = document.getElementById('btnFcamTorch');
+    if (torch) torch.style.display = 'none';
+    const ph = document.getElementById('btnFcamTorchPlaceholder');
+    if (ph) ph.style.display = 'block';
+    const st = document.getElementById('fcamFocusStatus');
+    if (st) { st.textContent = 'AUTO'; st.className = 'badge bg-secondary'; }
+    const ring = document.getElementById('facturaFocusRing');
+    if (ring) ring.className = '';
+}
+
+function capturarFotoFactura() {
+    const video  = document.getElementById('facturaVideo');
+    const canvas = document.getElementById('facturaCanvas');
+    const ctx    = canvas.getContext('2d');
+
+    canvas.width  = video.videoWidth  || video.clientWidth;
+    canvas.height = video.videoHeight || video.clientHeight;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    canvas.toBlob(function (blob) {
+        const file = new File([blob], `factura_${Date.now()}.jpg`, { type: 'image/jpeg' });
+        cerrarCamaraFactura();
+        agregarFotoEvidencia(file);
+    }, 'image/jpeg', 0.85);
+}
+
 /* ---- Guardar ---- */
 function guardarFactura() {
     const nf   = $('#numeroFactura').val().trim();
@@ -230,17 +455,31 @@ function guardarFactura() {
     const hayInvalido = lineasDetalle.some(l => l.cantidad <= 0 || l.costo_con_iva < 0);
     if (hayInvalido) { Swal.fire('Atención', 'Revise las cantidades y costos — no pueden ser negativos o cero.', 'warning'); return; }
 
-    const payload = {
-        numero_factura: nf,
-        fecha,
-        id_proveedor: prov,
-        notas,
-        detalle: lineasDetalle.map(l => ({
-            id_presentacion: l.id_presentacion,
-            cantidad: l.cantidad,
-            costo_con_iva: l.costo_con_iva,
-        })),
-    };
+    if (fotosEvidencia.length === 0) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Foto obligatoria',
+            text: 'Debe adjuntar al menos una foto de evidencia de la factura para poder guardarla.',
+            confirmButtonColor: '#0E544C',
+        }).then(() => {
+            abrirModalFotoFactura();
+        });
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('numero_factura', nf);
+    formData.append('fecha', fecha);
+    formData.append('id_proveedor', prov);
+    formData.append('notas', notas);
+    formData.append('detalle', JSON.stringify(lineasDetalle.map(l => ({
+        id_presentacion: l.id_presentacion,
+        cantidad: l.cantidad,
+        costo_con_iva: l.costo_con_iva,
+    }))));
+    fotosEvidencia.forEach(f => {
+        formData.append('fotos[]', f.file);
+    });
 
     const btnGuardar = $('#btnGuardar');
     btnGuardar.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>Guardando…');
@@ -248,8 +487,9 @@ function guardarFactura() {
     $.ajax({
         url: 'ajax/facturas_guardar.php',
         method: 'POST',
-        contentType: 'application/json',
-        data: JSON.stringify(payload),
+        data: formData,
+        processData: false,
+        contentType: false,
         dataType: 'json',
         success: function (res) {
             if (res.success) {
