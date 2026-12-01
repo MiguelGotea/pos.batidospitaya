@@ -51,6 +51,37 @@
     overflow: hidden;
 }
 
+.card-factura.card-buscador {
+    overflow: visible;
+}
+
+.card-factura.card-buscador .card-header-factura {
+    border-radius: 10px 10px 0 0;
+}
+
+#dropdown-productos {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+}
+
+/* Ocultar flechas de inputs number */
+#input-cantidad-factura::-webkit-outer-spin-button,
+#input-cantidad-factura::-webkit-inner-spin-button,
+#input-costo-iva::-webkit-outer-spin-button,
+#input-costo-iva::-webkit-inner-spin-button,
+.tabla-detalle-factura .input-tabla::-webkit-outer-spin-button,
+.tabla-detalle-factura .input-tabla::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+#input-cantidad-factura,
+#input-costo-iva,
+.tabla-detalle-factura .input-tabla {
+    -moz-appearance: textfield;
+}
+
 .card-factura .card-header-factura {
     background: #0E544C;
     color: #fff;

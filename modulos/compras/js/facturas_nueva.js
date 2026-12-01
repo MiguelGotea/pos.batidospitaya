@@ -14,11 +14,73 @@ $(document).ready(function () {
     $('#fecha').val(`${yyyy}-${mm}-${dd}`);
 
     cargarProveedores();
-    cargarProductos();
 
-    $('#buscadorProducto').on('input', function () {
+    $('#btnAgregarProducto').on('click', agregarProducto);
+
+    // Autocomplete de productos (estandarizado con mermas_nueva.js)
+    $('#input-busqueda-producto').on('input', function () {
         clearTimeout(busquedaTimer);
-        busquedaTimer = setTimeout(() => cargarProductos($(this).val()), 300);
+        const q = $(this).val().trim();
+
+        $(this).removeData('selected-id').removeData('selected-presentacion').removeData('selected-costo-ref');
+
+        if (q.length >= 1) {
+            busquedaTimer = setTimeout(() => {
+                $.ajax({
+                    url: 'ajax/facturas_get_productos.php',
+                    data: { q: q },
+                    dataType: 'json',
+                    success: function (res) {
+                        let html = '';
+                        if (!res.success) {
+                            html = '<span class="dropdown-item text-danger">Error al cargar productos.</span>';
+                        } else if (res.productos && res.productos.length > 0) {
+                            res.productos.forEach(p => {
+                                const pres = p.presentacion ? ` <small class="text-muted">(${escH(p.presentacion)})</small>` : '';
+                                const costoRef = parseFloat(p.costo_unitario_ref || 0);
+                                html += `<a class="dropdown-item option-producto" href="#"
+                                            data-id="${p.id}"
+                                            data-nombre="${escH(p.nombre_presentacion)}"
+                                            data-presentacion="${escH(p.presentacion || '')}"
+                                            data-costo-ref="${costoRef}">${escH(p.nombre_presentacion)}${pres}</a>`;
+                            });
+                        } else {
+                            html = '<span class="dropdown-item text-muted">No se encontraron productos</span>';
+                        }
+                        $('#dropdown-productos').html(html).show();
+                    },
+                    error: function () {
+                        $('#dropdown-productos').html('<span class="dropdown-item text-danger">Error al cargar productos.</span>').show();
+                    }
+                });
+            }, 250);
+        } else {
+            $('#dropdown-productos').hide();
+        }
+    });
+
+    $(document).on('click', '.option-producto', function (e) {
+        e.preventDefault();
+        const id = $(this).data('id');
+        const nombre = $(this).data('nombre');
+        const presentacion = $(this).data('presentacion') || '';
+        const costoRef = parseFloat($(this).data('costo-ref') || 0);
+        const costoIva = costoRef > 0 ? parseFloat((costoRef * 1.15).toFixed(2)) : 0;
+
+        $('#input-busqueda-producto')
+            .val(nombre)
+            .data('selected-id', id)
+            .data('selected-presentacion', presentacion)
+            .data('selected-costo-ref', costoRef);
+        $('#input-costo-iva').val(costoIva > 0 ? costoIva : '');
+        $('#dropdown-productos').hide();
+        $('#input-cantidad-factura').focus();
+    });
+
+    $(document).on('click', function (e) {
+        if (!$(e.target).closest('#input-busqueda-producto, #dropdown-productos').length) {
+            $('#dropdown-productos').hide();
+        }
     });
 });
 
@@ -35,52 +97,51 @@ function cargarProveedores() {
     }, 'json');
 }
 
-/* ---- Productos ---- */
-function cargarProductos(q) {
-    q = (q || '').trim();
-    $.get('ajax/facturas_get_productos.php', { q }, function (res) {
-        const lista = $('#listaProductos');
-        lista.empty();
-
-        if (!res.success) {
-            lista.html('<p class="no-productos-msg">Error al cargar productos.</p>');
-            return;
-        }
-
-        if (!res.productos || res.productos.length === 0) {
-            lista.html('<p class="no-productos-msg"><i class="bi bi-search me-1"></i>Sin resultados.</p>');
-            return;
-        }
-
-        res.productos.forEach(p => {
-            lista.append(`
-                <div class="producto-card-elegible">
-                    <div class="prod-info">
-                        <span class="prod-nombre">${escH(p.nombre_presentacion)}</span>
-                        ${p.presentacion ? `<span class="prod-presentacion">${escH(p.presentacion)}</span>` : ''}
-                    </div>
-                    <button class="btn-agregar-prod" onclick="agregarProducto(${p.id}, '${escHJs(p.nombre_presentacion)}', '${escHJs(p.presentacion || '')}', ${parseFloat(p.costo_unitario_ref || 0)})">
-                        <i class="bi bi-plus"></i> Agregar
-                    </button>
-                </div>`);
-        });
-    }, 'json');
-}
-
 /* ---- Agregar línea al detalle ---- */
-function agregarProducto(id, nombre, presentacion, costoRef) {
-    // Si ya existe, solo enfoca la cantidad
-    const existe = lineasDetalle.findIndex(l => l.id_presentacion === id);
-    if (existe >= 0) {
-        $(`#qty-${id}`).focus().select();
-        Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: 'El producto ya fue agregado.', showConfirmButton: false, timer: 1800 });
+function agregarProducto() {
+    const inputProd = $('#input-busqueda-producto');
+    const id = parseInt(inputProd.data('selected-id'), 10);
+    const nombre = inputProd.val().trim();
+    const presentacion = inputProd.data('selected-presentacion') || '';
+    const cantidad = parseFloat($('#input-cantidad-factura').val());
+    const costoVal = $('#input-costo-iva').val();
+    const costoIva = costoVal === '' ? 0 : parseFloat(costoVal);
+
+    if (!id) {
+        Swal.fire('Atención', 'Seleccione un producto del listado.', 'warning');
+        return;
+    }
+    if (!cantidad || cantidad <= 0) {
+        Swal.fire('Atención', 'Coloque una cantidad válida mayor a 0.', 'warning');
+        return;
+    }
+    if (isNaN(costoIva) || costoIva < 0) {
+        Swal.fire('Atención', 'Coloque un costo c/IVA válido.', 'warning');
         return;
     }
 
-    // Costo con IVA = costo_ref * 1.15, redondeado a 2 decimales
-    const costoIva = costoRef > 0 ? parseFloat((costoRef * 1.15).toFixed(2)) : 0;
+    const existe = lineasDetalle.findIndex(l => l.id_presentacion === id);
+    if (existe >= 0) {
+        lineasDetalle[existe].cantidad = parseFloat((lineasDetalle[existe].cantidad + cantidad).toFixed(2));
+        lineasDetalle[existe].costo_con_iva = costoIva;
+    } else {
+        lineasDetalle.push({
+            id_presentacion: id,
+            nombre,
+            presentacion,
+            cantidad,
+            costo_con_iva: costoIva
+        });
+    }
 
-    lineasDetalle.push({ id_presentacion: id, nombre, presentacion, cantidad: 1, costo_con_iva: costoIva });
+    inputProd.val('')
+        .removeData('selected-id')
+        .removeData('selected-presentacion')
+        .removeData('selected-costo-ref');
+    $('#input-cantidad-factura').val('');
+    $('#input-costo-iva').val('');
+    inputProd.focus();
+
     renderizarDetalle();
 }
 
@@ -90,7 +151,7 @@ function renderizarDetalle() {
     tbody.empty();
 
     if (lineasDetalle.length === 0) {
-        tbody.html('<tr><td colspan="6" class="empty-detalle"><i class="bi bi-cart-x me-1"></i>Agregue productos desde el panel derecho.</td></tr>');
+        tbody.html('<tr><td colspan="6" class="empty-detalle"><i class="bi bi-box-seam me-1"></i>Busque y agregue productos arriba.</td></tr>');
         actualizarTotal();
         return;
     }

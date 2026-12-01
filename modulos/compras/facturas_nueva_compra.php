@@ -26,121 +26,121 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/core/layout/pos_header.php';
 
         <div class="pos-content pos-content-fluid">
 
-            <!-- Barra superior -->
-            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-                <a href="facturas_historial.php" class="btn-cancelar-factura">
-                    <i class="bi bi-arrow-left"></i> Volver al Historial
-                </a>
+            <!-- Caja 1: Datos de la Factura -->
+            <div class="card-factura mb-3">
+                <div class="card-header-factura">
+                    <i class="bi bi-receipt"></i> Datos de la Factura
+                </div>
+                <div class="card-body-factura">
+                    <form class="form-cabecera" onsubmit="return false;">
+                        <div class="row g-3">
+
+                            <div class="col-sm-6">
+                                <label class="form-label" for="numeroFactura">N° de Factura</label>
+                                <input type="text" id="numeroFactura" class="form-control"
+                                       placeholder="Ej: FAC-001234" maxlength="80" autocomplete="off">
+                            </div>
+
+                            <div class="col-sm-6">
+                                <label class="form-label" for="fecha">Fecha de Factura</label>
+                                <input type="date" id="fecha" class="form-control">
+                            </div>
+
+                            <div class="col-sm-12">
+                                <label class="form-label" for="idProveedor">Proveedor</label>
+                                <select id="idProveedor" class="form-select">
+                                    <option value="">— Seleccionar proveedor —</option>
+                                </select>
+                            </div>
+
+                            <div class="col-sm-12">
+                                <label class="form-label" for="notas">Notas (opcional)</label>
+                                <textarea id="notas" class="form-control" rows="2"
+                                          placeholder="Observaciones de la factura…" maxlength="500"></textarea>
+                            </div>
+
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Caja 2: Buscar y Agregar Producto -->
+            <div class="card-factura card-buscador mb-3">
+                <div class="card-body-factura">
+                    <form class="form-cabecera" onsubmit="return false;">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-lg-5 col-md-6 position-relative">
+                                <label class="form-label" for="input-busqueda-producto">Producto</label>
+                                <input type="text" id="input-busqueda-producto" class="form-control"
+                                       placeholder="Escriba para buscar producto..." autocomplete="off">
+                                <div id="dropdown-productos" class="dropdown-menu w-100 shadow-sm"
+                                     style="max-height: 250px; overflow-y: auto; display: none; z-index: 1050;"></div>
+                            </div>
+
+                            <div class="col-lg-2 col-md-3">
+                                <label class="form-label" for="input-cantidad-factura">Cantidad</label>
+                                <input type="number" id="input-cantidad-factura" class="form-control"
+                                       placeholder="Cantidad" min="0.01" step="0.01">
+                            </div>
+
+                            <div class="col-lg-3 col-md-3">
+                                <label class="form-label" for="input-costo-iva">Costo c/IVA (C$)</label>
+                                <input type="number" id="input-costo-iva" class="form-control"
+                                       placeholder="0.00" min="0" step="0.01">
+                            </div>
+
+                            <div class="col-lg-2 col-md-12">
+                                <button type="button" id="btnAgregarProducto" class="btn-agregar-prod w-100 justify-content-center" style="height: 38px;">
+                                    <i class="bi bi-plus-lg"></i> Agregar
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Caja 3: Detalle de Productos -->
+            <div class="card-factura w-100">
+                <div class="card-header-factura">
+                    <i class="bi bi-list-ul"></i> Detalle de Productos
+                </div>
+                <div class="card-body-factura p-0">
+                    <div class="table-responsive">
+                        <table class="tabla-detalle-factura w-100">
+                            <thead>
+                                <tr>
+                                    <th style="width:36px;">#</th>
+                                    <th>Producto</th>
+                                    <th style="width:110px;" class="text-center">Cantidad</th>
+                                    <th style="width:130px;" class="text-center">Costo c/IVA (C$)</th>
+                                    <th style="width:120px;" class="text-end">Subtotal</th>
+                                    <th style="width:50px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaDetalleBody">
+                                <tr>
+                                    <td colspan="6" class="empty-detalle">
+                                        <i class="bi bi-box-seam me-1"></i>Busque y agregue productos arriba.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Total -->
+                <div class="total-factura-bar">
+                    <span class="total-factura-label">Total Factura:</span>
+                    <span class="total-factura-monto" id="totalFactura">C$ 0.00</span>
+                </div>
+            </div>
+
+            <!-- Botón Guardar Factura abajo del formulario -->
+            <div class="d-flex justify-content-end mt-3">
                 <button id="btnGuardar" class="btn-guardar-factura" onclick="guardarFactura()">
                     <i class="bi bi-floppy me-1"></i>Guardar Factura
                 </button>
             </div>
-
-            <!-- Layout split -->
-            <div class="facturas-layout">
-
-                <!-- ======== Panel izquierdo: Formulario + Detalle ======== -->
-                <div>
-                    <!-- Cabecera de la factura -->
-                    <div class="card-factura mb-3">
-                        <div class="card-header-factura">
-                            <i class="bi bi-receipt"></i> Datos de la Factura
-                        </div>
-                        <div class="card-body-factura">
-                            <form class="form-cabecera" onsubmit="return false;">
-                                <div class="row g-3">
-
-                                    <div class="col-sm-6">
-                                        <label class="form-label" for="numeroFactura">N° de Factura</label>
-                                        <input type="text" id="numeroFactura" class="form-control"
-                                               placeholder="Ej: FAC-001234" maxlength="80" autocomplete="off">
-                                    </div>
-
-                                    <div class="col-sm-6">
-                                        <label class="form-label" for="fecha">Fecha de Factura</label>
-                                        <input type="date" id="fecha" class="form-control">
-                                    </div>
-
-                                    <div class="col-sm-12">
-                                        <label class="form-label" for="idProveedor">Proveedor</label>
-                                        <select id="idProveedor" class="form-select">
-                                            <option value="">— Seleccionar proveedor —</option>
-                                        </select>
-                                    </div>
-
-                                    <div class="col-sm-12">
-                                        <label class="form-label" for="notas">Notas (opcional)</label>
-                                        <textarea id="notas" class="form-control" rows="2"
-                                                  placeholder="Observaciones de la factura…" maxlength="500"></textarea>
-                                    </div>
-
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-
-                    <!-- Tabla de detalle -->
-                    <div class="card-factura">
-                        <div class="card-header-factura">
-                            <i class="bi bi-list-ul"></i> Detalle de Productos
-                        </div>
-                        <div class="card-body-factura p-0">
-                            <div class="table-responsive">
-                                <table class="tabla-detalle-factura w-100">
-                                    <thead>
-                                        <tr>
-                                            <th style="width:36px;">#</th>
-                                            <th>Producto</th>
-                                            <th style="width:110px;" class="text-center">Cantidad</th>
-                                            <th style="width:130px;" class="text-center">Costo c/IVA (C$)</th>
-                                            <th style="width:120px;" class="text-end">Subtotal</th>
-                                            <th style="width:50px;"></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="tablaDetalleBody">
-                                        <tr>
-                                            <td colspan="6" class="empty-detalle">
-                                                <i class="bi bi-cart-x me-1"></i>Agregue productos desde el panel derecho.
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        <!-- Total -->
-                        <div class="total-factura-bar">
-                            <span class="total-factura-label">Total Factura:</span>
-                            <span class="total-factura-monto" id="totalFactura">C$ 0.00</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ======== Panel derecho: Buscador de productos ======== -->
-                <div class="panel-factura-derecho">
-                    <div class="card-factura">
-                        <div class="card-header-factura">
-                            <i class="bi bi-box-seam"></i> Agregar Productos
-                        </div>
-                        <div class="card-body-factura">
-
-                            <div class="buscador-productos">
-                                <i class="bi bi-search icon-search"></i>
-                                <input type="text" id="buscadorProducto"
-                                       placeholder="Buscar producto…" autocomplete="off">
-                            </div>
-
-                            <div class="lista-productos-scroll" id="listaProductos">
-                                <p class="no-productos-msg">
-                                    <span class="spinner-border spinner-border-sm me-1"></span>Cargando…
-                                </p>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-
-            </div><!-- /facturas-layout -->
 
         </div>
     </div>
