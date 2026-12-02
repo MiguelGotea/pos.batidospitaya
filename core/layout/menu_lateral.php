@@ -517,12 +517,12 @@ $menuGlobal = [
             [
                 'nombre' => 'Presentacion',
                 'url' => 'productos/producto_presentacion_gestion.php',
-                'cargos_permitidos' => [55, 49, 15]
+                'cargos_permitidos' => [55, 49, 15, 9]
             ],
             [
                 'nombre' => 'Producto Maestro',
                 'url' => 'productos/productos_maestro_gestion.php',
-                'cargos_permitidos' => [55, 49, 15]
+                'cargos_permitidos' => [55, 49, 15, 9]
             ],
             [
                 'nombre' => 'Configuracion Recetas',
@@ -561,7 +561,7 @@ $menuGlobal = [
             [
                 'nombre' => 'Costo de Existencias',
                 'url' => 'contabilidad/costo_existencias_productos.php',
-                'cargos_permitidos' => [49, 8, 16, 42, 33, 55]
+                'cargos_permitidos' => [49, 8, 16, 42, 33, 55, 9]
             ],
             [
                 'nombre' => 'Tolerancia Conteo Cíclico',
